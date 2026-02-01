@@ -13,6 +13,11 @@ import { add_server } from './commands/add-server.js';
 import { backup_config } from './commands/backup.js';
 import { show_dashboard } from './commands/dashboard.js';
 import { edit_config } from './commands/edit-config.js';
+import {
+	init_interactive,
+	init_list,
+	init_noninteractive,
+} from './commands/init.js';
 import { manage_plugins } from './commands/plugins.js';
 import { restore_config } from './commands/restore.js';
 import { write_claude_config } from './core/config.js';
@@ -24,14 +29,42 @@ import {
 import { MenuAction } from './types.js';
 
 interface CliArgs {
+	subcommand?: 'init';
 	profile?: string;
 	saveProfile?: string;
 	listProfiles?: boolean;
+	// init flags
+	initList?: boolean;
+	initServers?: string[];
+	initScope?: 'project' | 'local';
 }
 
 function parse_args(): CliArgs {
 	const args = process.argv.slice(2);
 	const result: CliArgs = {};
+
+	// Detect 'init' subcommand
+	if (args[0] === 'init') {
+		result.subcommand = 'init';
+		for (let i = 1; i < args.length; i++) {
+			if (args[i] === '--list') {
+				result.initList = true;
+			} else if (args[i] === '--servers') {
+				result.initServers = (args[i + 1] ?? '')
+					.split(',')
+					.map((s) => s.trim())
+					.filter(Boolean);
+				i++;
+			} else if (args[i] === '--scope') {
+				const scope = args[i + 1];
+				if (scope === 'project' || scope === 'local') {
+					result.initScope = scope;
+				}
+				i++;
+			}
+		}
+		return result;
+	}
 
 	for (let i = 0; i < args.length; i++) {
 		if (args[i] === '--profile' || args[i] === '-p') {
@@ -158,6 +191,23 @@ async function handle_save_profile(): Promise<void> {
 
 async function main(): Promise<void> {
 	const args = parse_args();
+
+	// Handle 'init' subcommand
+	if (args.subcommand === 'init') {
+		if (args.initList) {
+			await init_list();
+			return;
+		}
+		if (args.initServers) {
+			await init_noninteractive({
+				servers: args.initServers,
+				scope: args.initScope ?? 'project',
+			});
+			return;
+		}
+		await init_interactive();
+		return;
+	}
 
 	// Handle --list-profiles
 	if (args.listProfiles) {

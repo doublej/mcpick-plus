@@ -100,3 +100,10 @@ export function get_project_mcp_json_path(): string {
 export function get_global_mcp_json_path(): string {
 	return join(homedir(), '.mcp.json');
 }
+
+/**
+ * Get the path to .claude/settings.local.json in the current project (local scope)
+ */
+export function get_local_settings_path(): string {
+	return join(get_current_project_path(), '.claude', 'settings.local.json');
+}
