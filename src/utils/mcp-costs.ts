@@ -78,7 +78,7 @@ function format_token_impact(tokens: number): string {
 
 export function format_dashboard(
 	metrics: CostMetrics,
-	by_scope: Map<string, number>,
+	by_layer: Map<string, number>,
 ): string {
 	const lines: string[] = [];
 
@@ -86,16 +86,18 @@ export function format_dashboard(
 	lines.push('  MCP Cost Analysis Dashboard');
 	lines.push('  ═══════════════════════════════════════════');
 	lines.push('');
-	lines.push('  Servers Enabled');
+	lines.push('  Integrations Enabled');
 	lines.push('  ───────────────────────────────────────────');
 
-	for (const [scope, count] of by_scope) {
-		const pad = scope.padEnd(12);
-		lines.push(`    ${pad} ${count} server${count !== 1 ? 's' : ''}`);
+	for (const [layer, count] of by_layer) {
+		const pad = layer.padEnd(12);
+		lines.push(
+			`    ${pad} ${count} integration${count !== 1 ? 's' : ''}`,
+		);
 	}
 
 	lines.push(
-		`    ${'Total'.padEnd(12)} ${metrics.serverCount} servers`,
+		`    ${'Total'.padEnd(12)} ${metrics.serverCount} integrations`,
 	);
 	lines.push('');
 

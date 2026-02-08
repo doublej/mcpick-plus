@@ -27,7 +27,7 @@ function format_plugin_details(plugin: Plugin): string {
 	if (plugin.author) lines.push(`Author: ${plugin.author}`);
 	if (plugin.description)
 		lines.push(`Description: ${plugin.description}`);
-	lines.push(`Scope: ${plugin.scope}`);
+	lines.push(`Layer: ${plugin.scope}`);
 	lines.push(`Status: ${plugin.enabled ? 'Enabled' : 'Disabled'}`);
 	lines.push('');
 
@@ -52,8 +52,8 @@ export async function manage_plugins(): Promise<void> {
 	if (plugins.length === 0) {
 		log.warn('No plugins found');
 		log.info('Plugins are searched in:');
-		log.info('  - ~/.claude/plugins/ (user scope)');
-		log.info('  - .claude/plugins/ (project scope)');
+		log.info('  - ~/.claude/plugins/ (user layer)');
+		log.info('  - .claude/plugins/ (project layer)');
 		return;
 	}
 

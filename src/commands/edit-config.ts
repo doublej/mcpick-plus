@@ -126,13 +126,13 @@ export async function edit_config(): Promise<void> {
 			if (error_count > 0) {
 				note(
 					`Configuration updated with ${error_count} errors.\n` +
-						`Scope: ${get_layer_description(scope)}\n` +
+						`Layer: ${get_layer_description(scope)}\n` +
 						`Added: ${servers_to_add.length}, Removed: ${servers_to_remove.length}`,
 				);
 			} else {
 				note(
 					`Configuration updated!\n` +
-						`Scope: ${get_layer_description(scope)}\n` +
+						`Layer: ${get_layer_description(scope)}\n` +
 						`Enabled servers: ${selected_servers.length}`,
 				);
 			}
@@ -144,7 +144,7 @@ export async function edit_config(): Promise<void> {
 
 			if (!cli_available && scope !== 'user') {
 				log.warn(
-					`Claude CLI not available. Changes written to ~/.claude.json (user scope) instead of ${scope} scope.`,
+					`Claude CLI not available. Changes written to ~/.claude.json (user layer) instead of ${scope} layer.`,
 				);
 			}
 

@@ -18,7 +18,7 @@ import {
 // Helpers
 // ---------------------------------------------------------------------------
 
-type ScopeServers = Record<string, McpServerBase>;
+type LayerServers = Record<string, McpServerBase>;
 
 async function read_json_safe(
 	path: string,
@@ -30,15 +30,15 @@ async function read_json_safe(
 	}
 }
 
-function server_names(servers: ScopeServers): string[] {
+function server_names(servers: LayerServers): string[] {
 	return Object.keys(servers);
 }
 
-async function read_scope_servers(
+async function read_layer_servers(
 	path: string,
-): Promise<ScopeServers> {
+): Promise<LayerServers> {
 	const data = await read_json_safe(path);
-	return (data.mcpServers ?? {}) as ScopeServers;
+	return (data.mcpServers ?? {}) as LayerServers;
 }
 
 // ---------------------------------------------------------------------------
@@ -59,8 +59,8 @@ async function build_full_overview(): Promise<string> {
 		catalog,
 		profiles,
 	] = await Promise.all([
-		read_scope_servers(project_path),
-		read_scope_servers(local_path),
+		read_layer_servers(project_path),
+		read_layer_servers(local_path),
 		read_claude_config(),
 		discover_agents(),
 		discover_plugins(),
@@ -68,7 +68,7 @@ async function build_full_overview(): Promise<string> {
 		list_profiles(),
 	]);
 
-	const user_servers = (user_config.mcpServers ?? {}) as ScopeServers;
+	const user_servers = (user_config.mcpServers ?? {}) as LayerServers;
 
 	const lines: string[] = [
 		'# mcpick-plus Prime',
@@ -81,16 +81,16 @@ async function build_full_overview(): Promise<string> {
 	lines.push(
 		'## Config Paths',
 		'',
-		`- Project scope: \`${project_path}\``,
-		`- Local scope: \`${local_path}\``,
-		`- User scope: \`${user_path}\``,
+		`- Project layer: \`${project_path}\``,
+		`- Local layer: \`${local_path}\``,
+		`- User layer: \`${user_path}\``,
 		`- Registry: \`${get_server_registry_path()}\``,
 		`- Profiles: \`${get_mcpick_dir()}/profiles/\``,
 		'',
 	);
 
-	// ── Installed servers (names only, by scope) ───────────────────────
-	lines.push('## Installed Servers', '');
+	// ── Installed integrations (names only, by layer) ──────────────────
+	lines.push('## Installed Integrations', '');
 
 	const ps = server_names(project_servers);
 	const ls = server_names(local_servers);
@@ -118,15 +118,15 @@ async function build_full_overview(): Promise<string> {
 		const project_agents = agents.filter(
 			(a) => a.scope === 'project',
 		);
-		const global_agents = agents.filter((a) => a.scope === 'user');
+		const user_agents = agents.filter((a) => a.scope === 'user');
 		if (project_agents.length > 0) {
 			lines.push(
 				`- Project: ${project_agents.map((a) => a.name).join(', ')}`,
 			);
 		}
-		if (global_agents.length > 0) {
+		if (user_agents.length > 0) {
 			lines.push(
-				`- Global: ${global_agents.map((a) => a.name).join(', ')}`,
+				`- User: ${user_agents.map((a) => a.name).join(', ')}`,
 			);
 		}
 		lines.push('');
@@ -179,63 +179,64 @@ async function build_full_overview(): Promise<string> {
 		'### Interactive',
 		'',
 		'```',
-		'mcpick-plus                           # Main menu',
-		'mcpick-plus init                      # Pick servers + scope interactively',
-		'mcpick-plus agent                     # Create agent interactively',
-		'mcpick-plus agent --remove            # Remove agent interactively',
+		'mcpick-plus                                             # Main menu',
 		'```',
 		'',
-		'### Server Management',
+		'### Integrations',
 		'',
 		'```',
-		'mcpick-plus init --list                                # List catalog',
-		'mcpick-plus init --servers "a,b" --scope project       # Install to .mcp.json',
-		'mcpick-plus init --servers "a" --scope local            # Install to .claude/settings.local.json',
-		'mcpick-plus list                                       # Show installed (all scopes)',
-		'mcpick-plus list --scope project|local|user|plugin     # Show installed (one scope)',
+		'mcpick-plus integrations catalog                        # List available integrations',
+		'mcpick-plus integrations enable <name> --layer project  # Enable to .mcp.json',
+		'mcpick-plus integrations enable <name> --layer local    # Enable to .claude/settings.local.json',
+		'mcpick-plus integrations disable <name> --layer project # Disable from layer',
+		'mcpick-plus integrations list                           # Show installed (all layers)',
+		'mcpick-plus integrations list --layer project           # Show installed (one layer)',
+		'mcpick-plus integrations describe <name>                # Show integration details + tools',
 		'```',
 		'',
-		'### Agent Management',
+		'### Agents',
 		'',
 		'```',
-		'mcpick-plus agent --list                               # List agents',
-		'mcpick-plus agent --list --scope project|global        # List agents (one scope)',
-		'mcpick-plus agent --name "n" --servers "a,b"           # Create agent (project scope)',
-		'mcpick-plus agent --name "n" --servers "a" --scope global --model sonnet --description "desc"',
-		'mcpick-plus agent --remove --name "n"                  # Remove agent by name',
-		'mcpick-plus agent --remove --name "n" --scope global   # Remove from global scope',
+		'mcpick-plus agents list                                 # List agents',
+		'mcpick-plus agents list --layer project|user            # List agents (one layer)',
+		'mcpick-plus agents create <name> --integrations a,b     # Create agent (project layer)',
+		'mcpick-plus agents show <name>                          # Show agent details',
+		'mcpick-plus agents remove <name> --layer user           # Remove from user layer',
 		'```',
 		'',
 		'### Profiles',
 		'',
 		'```',
-		'mcpick-plus --save-profile name        # Save current user config as profile',
-		'mcpick-plus --profile name              # Load profile into user config',
-		'mcpick-plus --list-profiles             # List saved profiles',
+		'mcpick-plus profiles save <name>                        # Save current config as profile',
+		'mcpick-plus profiles load <name>                        # Load profile into user config',
+		'mcpick-plus profiles list                               # List saved profiles',
 		'```',
 		'',
-		'### Index & Run',
+		'### Layers',
 		'',
 		'```',
-		'mcpick-plus index                      # List all servers in index',
-		'mcpick-plus index <name>               # Describe server + tools',
-		'mcpick-plus index <name> <n>           # Describe specific tool',
-		'mcpick-plus run <server> --list-tools  # List tools on a running server',
-		'mcpick-plus run <server> <tool> --arg key=value   # Call a tool',
-		'mcpick-plus run <server> <tool> --json \'{"k":"v"}\'  # Call with JSON args',
+		'mcpick-plus layers paths                                # Show config file paths',
+		'mcpick-plus layers effective                            # Show merged config with sources',
 		'```',
 		'',
-		'### Other',
+		'### MCP Runtime',
 		'',
 		'```',
-		'mcpick-plus prime                      # This overview',
-		'mcpick-plus prime <agent-name>         # Agent detail',
-		'mcpick-plus --catalog-path             # Print catalog.json path',
+		'mcpick-plus mcp tools <integration>                    # List tools on a running integration',
+		'mcpick-plus mcp call <integration> <tool> --arg k=v    # Call a tool',
+		"mcpick-plus mcp call <integration> <tool> --json '{}'  # Call with JSON args",
 		'```',
 		'',
-		'### Scopes',
+		'### Overview',
 		'',
-		'| Scope   | File                          | Shared |',
+		'```',
+		'mcpick-plus overview                                    # This overview',
+		'mcpick-plus overview <agent-name>                       # Agent detail',
+		'```',
+		'',
+		'### Layers',
+		'',
+		'| Layer   | File                          | Shared |',
 		'|---------|-------------------------------|--------|',
 		'| project | .mcp.json                     | yes    |',
 		'| local   | .claude/settings.local.json   | no     |',
@@ -259,7 +260,7 @@ export async function prime(opts: {
 			process.exit(1);
 		}
 		const lines = [`# Agent: ${agent.name}`, ''];
-		lines.push(`- Scope: ${agent.scope}`);
+		lines.push(`- Layer: ${agent.scope}`);
 		if (agent.description)
 			lines.push(`- Description: ${agent.description}`);
 		if (agent.model) lines.push(`- Model: ${agent.model}`);

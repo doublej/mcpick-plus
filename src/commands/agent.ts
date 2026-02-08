@@ -20,7 +20,7 @@ import {
 	merge_global_scope,
 	merge_project_scope,
 	prepend_gateway,
-} from './init.js';
+} from '../core/layer-writers.js';
 
 export type AgentLayer = 'project' | 'user';
 type AgentModel = 'default' | 'sonnet' | 'haiku';

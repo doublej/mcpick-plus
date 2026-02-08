@@ -1,87 +1,102 @@
-# Agent Guide: Adding MCP Servers with mcpick-plus
+# Agent Guide: Managing MCP Integrations with mcpick-plus
 
 > **Version:** 0.1.1 **Last Updated:** 2025-02-04
 
 ## Quick Reference
 
-**mcpick-plus** manages MCP server configurations for Claude Code. Use
-it to add/toggle servers across different scopes.
+**mcpick-plus** manages MCP integration configurations for Claude
+Code. Use it to enable/disable integrations across different layers.
 
-**Server Catalog Sources:**
+**Integration Catalog Sources:**
 
-- **Built-in catalog**: Bundled with mcpick-plus (common MCP servers)
-- **User registry**: `~/.claude/mcpick/servers.json` (custom servers
-  you add)
+- **Built-in catalog**: Bundled with mcpick-plus (common MCP
+  integrations)
+- **User registry**: `~/.claude/mcpick/servers.json` (custom
+  integrations you add)
 
-**Config File Locations (where servers get enabled):**
+**Config File Locations (where integrations get enabled):**
 
-- **Global**: `~/.claude.json` (machine-wide Claude Code settings)
+- **User**: `~/.claude.json` (machine-wide Claude Code settings)
 - **Project**: `.mcp.json` (project root, shared via version control)
+- **Local**: `.claude/settings.local.json` (project-specific, not
+  shared)
 
-### Add Server (Interactive)
+### Enable Integrations (Recommended for Agents)
 
 ```bash
-bunx mcpick-plus
-# Select: "Add MCP server" → follow prompts
+# List available integrations from catalog
+bunx mcpick-plus integrations catalog
+
+# Enable integrations non-interactively
+bunx mcpick-plus integrations enable docs-context7,fs-filesystem --layer project
+bunx mcpick-plus integrations enable ui-consult-user --layer local
+
+# Disable integrations
+bunx mcpick-plus integrations disable docs-context7 --layer project
 ```
 
-### Add Server (Init - Recommended for Agents)
+### List Installed
 
 ```bash
-# List available servers from catalog
-bunx mcpick-plus init --list
+# All layers
+bunx mcpick-plus integrations list
 
-# Add servers non-interactively
-bunx mcpick-plus init --servers "server1,server2" --scope project
-bunx mcpick-plus init --servers "server-name" --scope local
+# One layer
+bunx mcpick-plus integrations list --layer project
 ```
 
-**Scopes:**
-
-- `project` - Shared via `.mcp.json` (default, recommended for project
-  work)
-- `local` - Machine-specific, stored in `~/.claude.json` projects
-  config
-
-### Toggle Existing Servers
+### Manage Agents
 
 ```bash
-bunx mcpick-plus
-# Select: "Enable / Disable MCP servers" → toggle checkboxes
+# Create agent with integrations
+bunx mcpick-plus agents create my-agent --integrations docs-context7,fs-filesystem
+
+# List agents
+bunx mcpick-plus agents list
+
+# Show agent details
+bunx mcpick-plus agents show my-agent
 ```
 
 ### Manage Profiles
 
 ```bash
 # Save current config
-bunx mcpick-plus --save-profile myprofile
+bunx mcpick-plus profiles save myprofile
 
 # Load profile
-bunx mcpick-plus --profile myprofile
+bunx mcpick-plus profiles load myprofile
 
 # List profiles
-bunx mcpick-plus --list-profiles
+bunx mcpick-plus profiles list
 ```
+
+**Layers:**
+
+- `project` - Shared via `.mcp.json` (default, recommended for project
+  work)
+- `local` - Machine-specific, stored in `.claude/settings.local.json`
+- `user` - Global, stored in `~/.claude.json`
 
 ## Example Workflow
 
 ```bash
-# 1. Check available servers
-bunx mcpick-plus init --list
+# 1. Check available integrations
+bunx mcpick-plus integrations catalog
 
-# 2. Add servers for current project
-bunx mcpick-plus init --servers "filesystem,sqlite" --scope project
+# 2. Enable integrations for current project
+bunx mcpick-plus integrations enable docs-context7,fs-filesystem --layer project
 
-# 3. Verify in interactive menu (optional)
-bunx mcpick-plus
+# 3. Verify
+bunx mcpick-plus integrations list --layer project
 ```
 
 ## Important Notes
 
 - `bunx mcpick-plus` works from any directory
-- **Project scope**: Creates/updates `.mcp.json` in current directory
+- **Project layer**: Creates/updates `.mcp.json` in current directory
   (portable, shared via git)
-- **Local scope**: Updates `~/.claude.json` with project-specific
-  config (machine-specific, not shared)
+- **Local layer**: Updates `.claude/settings.local.json` with
+  project-specific config (machine-specific, not shared)
 - Changes take effect on next Claude Code session start
 - Global config is at `~/.claude.json` (NOT `~/.claude/mcp.json`)

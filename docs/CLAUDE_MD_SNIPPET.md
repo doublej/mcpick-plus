@@ -1,36 +1,28 @@
 # Add this to ~/.claude/CLAUDE.md
 
 ```markdown
-<mcpick-plus version="0.1.1">
-When you need to add MCP servers, use mcpick-plus:
+<mcpick_plus version="0"> When you need to add MCP integrations to a
+project, use mcpick-plus:
 
-Server catalog sources:
+# List available integrations
 
-- Built-in: bundled with mcpick-plus (common servers)
-- User registry: ~/.claude/mcpick/servers.json (custom servers you
-  add)
+bunx mcpick-plus integrations catalog
 
-Config locations (where servers get enabled):
+# Enable integrations (creates/updates .mcp.json in current dir)
 
-- Global: ~/.claude.json (machine-wide settings)
-- Project: .mcp.json (in project root, shared via git)
+bunx mcpick-plus integrations enable "docs-context7,fs-filesystem"
+--layer project
 
-# List available servers
+# Enable to local layer instead
 
-bunx mcpick-plus init --list
+bunx mcpick-plus integrations enable "ui-consult-user" --layer local
 
-# Add to project scope (creates .mcp.json in cwd)
+Layers:
 
-bunx mcpick-plus init --servers "server1,server2" --scope project
+- project: Shared via .mcp.json (default, use for project-specific
+  integrations)
+- local: Machine-specific in .claude/settings.local.json
+- user: Global in ~/.claude.json
 
-# Add to local scope (updates ~/.claude.json for current project path)
-
-bunx mcpick-plus init --servers "server-name" --scope local
-
-Scopes:
-
-- project: Creates/updates .mcp.json in current directory
-- local: Updates ~/.claude.json with project-specific servers
-
-Interactive menu: bunx mcpick-plus </mcpick-plus>
+Interactive menu: bunx mcpick-plus </mcpick_plus>
 ```

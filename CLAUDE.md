@@ -177,9 +177,11 @@ Audit checklist:
 
 ```
 src/
-├── commands/       # CLI command handlers
-├── core/          # Core logic (config, plugins, profiles)
-├── data/          # MCP server catalog
+├── cli/           # Argument parser + router
+├── commands/      # CLI branch command handlers
+├── core/          # Core logic (config, plugins, profiles, layer-writers)
+├── data/          # MCP integration catalog + index
+├── mcp-server/    # MCP index server (gateway)
 ├── utils/         # Helpers (paths, costs, Claude CLI)
 └── index.ts       # Main entry point
 ```
@@ -189,14 +191,16 @@ src/
 - `src/core/config.ts` - Claude config reading/writing
 - `src/core/plugins.ts` - Plugin discovery and management
 - `src/core/profile.ts` - Profile save/load/list
-- `src/commands/init.ts` - Non-interactive server installation
-- `src/data/catalog.ts` - Built-in MCP server catalog
+- `src/core/layer-writers.ts` - Write helpers for config layers
+- `src/commands/integrations.ts` - Integrations branch (catalog,
+  enable, disable, list, describe)
+- `src/data/catalog.ts` - Built-in MCP integration catalog
 
-### MCP Server Scopes
+### MCP Integration Layers
 
-1. **User**: `~/.claude.json` → `mcpServers`
-2. **Project**: `.mcp.json` in project root
-3. **Local**: `~/.claude.json` → `projects[cwd].mcpServers`
+1. **Project**: `.mcp.json` in project root
+2. **Local**: `.claude/settings.local.json` → `mcpServers`
+3. **User**: `~/.claude.json` → `mcpServers`
 4. **Plugin**: `~/.claude/plugins/*/.mcp.json`
 
 ### Configuration Storage
@@ -214,20 +218,23 @@ src/
 Agents should use these commands:
 
 ```bash
-# List available servers
-bunx mcpick-plus init --list
+# List available integrations
+bunx mcpick-plus integrations catalog
 
-# Add servers to project
-bunx mcpick-plus init --servers "server1,server2" --scope project
+# Enable integrations to project
+bunx mcpick-plus integrations enable "docs-context7,fs-filesystem" --layer project
 
-# Add servers to local
-bunx mcpick-plus init --servers "server-name" --scope local
+# Enable integrations to local
+bunx mcpick-plus integrations enable "ui-consult-user" --layer local
+
+# Disable integrations
+bunx mcpick-plus integrations disable "docs-context7" --layer project
 
 # Load profile
-bunx mcpick-plus --profile profile-name
+bunx mcpick-plus profiles load profile-name
 
 # List profiles
-bunx mcpick-plus --list-profiles
+bunx mcpick-plus profiles list
 ```
 
 ### Adding to Global CLAUDE.md
@@ -243,17 +250,26 @@ See `docs/CLAUDE_MD_SNIPPET.md` for versioned snippet to add to
 # Test build
 bun run build
 
-# Test CLI
+# Test CLI (interactive menu)
 bun run start
 
-# Test init command
-bunx mcpick-plus init --list
-bunx mcpick-plus init --servers "filesystem" --scope project
+# Test integrations
+bun run start integrations catalog
+bun run start integrations list
+bun run start integrations describe docs-context7
 
-# Test profile management
-bunx mcpick-plus --save-profile test
-bunx mcpick-plus --list-profiles
-bunx mcpick-plus --profile test
+# Test agents
+bun run start agents list
+
+# Test profiles
+bun run start profiles list
+
+# Test layers
+bun run start layers paths
+bun run start layers effective
+
+# Test overview
+bun run start overview
 ```
 
 ### Verify Changes
@@ -274,28 +290,16 @@ bunx mcpick-plus --profile test
 
 ## Common Tasks
 
-### Add New MCP Server to Catalog
+### Add New MCP Integration to Catalog
 
-Edit `src/data/catalog.ts`:
+Edit `src/data/catalog.json` and `src/data/index-catalog.json` with
+the `<category>-<capability>` naming convention.
 
-```typescript
-{
-  id: 'server-id',
-  name: 'Server Name',
-  description: 'What it does',
-  command: 'npx',
-  args: ['-y', 'package-name'],
-  type: 'stdio',
-  tags: ['category']
-}
-```
+### Add New CLI Command
 
-### Add New CLI Flag
-
-1. Update `parse_args()` in `src/index.ts`
-2. Add to `CliArgs` interface
-3. Handle in `main()` function
-4. Update `README.md` and `docs/AGENT_GUIDE.md`
+1. Add handler in the relevant `src/commands/<branch>.ts`
+2. Register in `register()` function for that branch
+3. Update `README.md` and `docs/AGENT_GUIDE.md`
 
 ### Modify Configuration Format
 

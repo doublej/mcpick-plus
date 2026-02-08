@@ -1,18 +1,21 @@
 # mcpick-plus
 
-Enhanced CLI tool for dynamically managing MCP server configurations
-in Claude Code. A fork of
+Enhanced CLI tool for dynamically managing MCP integration
+configurations in Claude Code. A fork of
 [mcpick](https://github.com/spences10/mcpick) with added **plugin
-support** and **cost analysis dashboard**.
+support**, **cost analysis dashboard**, and **agent-friendly
+tooling**.
 
 ## What's New in mcpick-plus
 
-- **Plugin Management** - Discover and toggle MCP servers bundled in
-  Claude Code plugins
+- **2-Level CLI** - Structured `<branch> <command>` interface for all
+  operations
+- **Plugin Management** - Discover and toggle MCP integrations bundled
+  in Claude Code plugins
 - **Cost Dashboard** - Analyze token usage, startup time, and memory
-  impact of your MCP servers
-- **Future-Ready** - Architecture prepared for sub-agent and slash
-  command management
+  impact of your MCP integrations
+- **Agent Gateway** - MCP index server for agent discovery and tool
+  routing
 
 ## Installation
 
@@ -29,56 +32,152 @@ bun install && bun run build && bun link
 
 ## The Problem
 
-Claude Code loads **all** MCP servers from your configuration at
+Claude Code loads **all** MCP integrations from your configuration at
 startup, regardless of whether you need them. With plugins, this gets
-even more complex as plugins can bundle their own MCP servers. This
-can lead to:
+even more complex as plugins can bundle their own MCP integrations.
+This can lead to:
 
-- 🐌 Slower Claude Code startup times
-- 💾 High context token usage (66,000+ tokens!)
-- 🧠 Cognitive overload from too many available tools
-- 🔍 No visibility into plugin-provided MCPs
+- Slower Claude Code startup times
+- High context token usage (66,000+ tokens!)
+- Cognitive overload from too many available tools
+- No visibility into plugin-provided MCPs
 
-## Features
+## CLI Reference
+
+```
+mcpick-plus <branch> <command> [options]
+
+CONFIG:
+  integrations  catalog | enable | disable | list | describe
+  agents        create  | list   | show    | remove
+  profiles      save    | load   | list
+  layers        paths   | effective
+
+RUNTIME:
+  mcp           tools | call
+
+INFO:
+  overview      [<agent>]
+
+Global flags: --layer, --format table|json, --cwd <path>, --quiet, --verbose
+```
+
+### Integrations
+
+```bash
+# List available integrations from catalog
+mcpick-plus integrations catalog
+
+# Enable integrations to project layer (.mcp.json)
+mcpick-plus integrations enable docs-context7 ui-consult-user --layer project
+
+# Enable to user layer (~/.claude.json)
+mcpick-plus integrations enable fs-filesystem --layer user
+
+# Disable integrations from a layer
+mcpick-plus integrations disable docs-context7 --layer project
+
+# List installed integrations (all layers)
+mcpick-plus integrations list
+
+# List installed for one layer
+mcpick-plus integrations list --layer project
+
+# Describe an integration and its tools
+mcpick-plus integrations describe docs-context7
+```
+
+### Agents
+
+```bash
+# Create an agent with MCP integrations
+mcpick-plus agents create my-agent --integrations docs-context7,fs-filesystem
+
+# List agents
+mcpick-plus agents list
+mcpick-plus agents list --layer user
+
+# Show agent details
+mcpick-plus agents show my-agent
+
+# Remove an agent
+mcpick-plus agents remove my-agent --layer user
+```
+
+### Profiles
+
+```bash
+# Save current config as a profile
+mcpick-plus profiles save database
+
+# Load a profile
+mcpick-plus profiles load database
+
+# List profiles
+mcpick-plus profiles list
+```
+
+### Layers
+
+```bash
+# Show config file paths per layer
+mcpick-plus layers paths
+
+# Show merged config with source layer annotations
+mcpick-plus layers effective
+mcpick-plus layers effective --format json
+```
+
+### MCP Runtime
+
+```bash
+# List tools on a running integration
+mcpick-plus mcp tools docs-context7
+
+# Call a tool
+mcpick-plus mcp call docs-context7 resolve-library-id --arg query=react
+mcpick-plus mcp call docs-context7 query-docs --json '{"libraryId":"/facebook/react","query":"hooks"}'
+```
+
+### Overview
+
+```bash
+# Full system overview
+mcpick-plus overview
+
+# Agent detail
+mcpick-plus overview my-agent
+```
 
 ### Interactive Menu
 
 ```bash
-┌  mcpick-plus - Enhanced MCP Configuration Manager
-│
-◆  What would you like to do?
-│  ● Enable / Disable MCP servers (Toggle MCP servers on/off)
-│  ○ Manage plugins (Toggle plugins and their MCPs)        [NEW]
-│  ○ MCP cost dashboard (Analyze token & performance costs) [NEW]
-│  ○ Backup config
-│  ○ Add MCP server
-│  ○ Restore from backup
-│  ○ Load profile
-│  ○ Save profile
-│  ○ Exit
-└
+# Launch interactive menu
+mcpick-plus
 ```
 
-### Plugin Management
+## Layer Support
 
-Toggle entire plugins on/off to control their bundled MCP servers:
+MCPick-plus supports **four** MCP integration layers:
 
-```bash
-┌  Manage plugins
-│
-◆  Select plugins to enable:
-│  ◼ plugin-database (3 MCPs - user)
-│  ◼ plugin-web-tools (2 MCPs - project)
-│  ◻ plugin-experimental (5 MCPs - user)
-└
-```
+| Layer       | Description                   | Storage Location                              |
+| ----------- | ----------------------------- | --------------------------------------------- |
+| **Project** | Shared via `.mcp.json`        | `.mcp.json` in project root                   |
+| **Local**   | Project-specific integrations | `~/.claude.json` → `projects[cwd].mcpServers` |
+| **User**    | Global integrations           | `~/.claude.json` → `mcpServers`               |
+| **Plugin**  | Bundled in installed plugins  | `~/.claude/plugins/*/.mcp.json`               |
+
+## Plugin Management
+
+Toggle entire plugins on/off to control their bundled MCP
+integrations:
 
 **Plugin discovery locations:**
 
-- `~/.claude/plugins/` (user scope)
-- `.claude/plugins/` (project scope)
+- `~/.claude/plugins/` (user layer)
+- `.claude/plugins/` (project layer)
 
-### Cost Analysis Dashboard
+## Cost Analysis Dashboard
 
 Understand the impact of your MCP configuration:
 
@@ -86,12 +185,12 @@ Understand the impact of your MCP configuration:
   MCP Cost Analysis Dashboard
   ═══════════════════════════════════════════
 
-  Servers Enabled
+  Integrations Enabled
   ───────────────────────────────────────────
-    user         8 servers
-    project      2 servers
-    plugin       5 servers
-    Total        15 servers
+    user         8 integrations
+    project      2 integrations
+    plugin       5 integrations
+    Total        15 integrations
 
   Performance Impact (Estimated)
   ───────────────────────────────────────────
@@ -101,70 +200,17 @@ Understand the impact of your MCP configuration:
   Token Budget Impact
   ───────────────────────────────────────────
     Context cost   ~7.5k tokens
-    Output risk    3 servers may hit 10k limit
-
-┌ Optimization Tips ────────────────────────
-│   - Consider using profiles to switch between server sets
-│   - High startup time - consider disabling unused servers
-└
+    Output risk    3 integrations may hit 10k limit
 ```
-
-### Scope Support
-
-MCPick-plus supports **four** MCP server scopes:
-
-| Scope       | Description                  | Storage Location                              |
-| ----------- | ---------------------------- | --------------------------------------------- |
-| **Local**   | Project-specific servers     | `~/.claude.json` → `projects[cwd].mcpServers` |
-| **Project** | Shared via `.mcp.json`       | `.mcp.json` in project root                   |
-| **User**    | Global servers               | `~/.claude.json` → `mcpServers`               |
-| **Plugin**  | Bundled in installed plugins | `~/.claude/plugins/*/.mcp.json`               |
-
-### Profiles
-
-Load predefined sets of MCP servers instantly:
-
-```bash
-# Apply a profile
-mcpick-plus --profile database
-mcpick-plus -p database
-
-# Save current config as a profile
-mcpick-plus --save-profile mysetup
-mcpick-plus -s mysetup
-
-# List available profiles
-mcpick-plus --list-profiles
-mcpick-plus -l
-```
-
-### Token Cost Education
-
-Understanding MCP costs:
-
-| Metric             | Impact                                                                |
-| ------------------ | --------------------------------------------------------------------- |
-| **Startup time**   | ~200-500ms per stdio server                                           |
-| **Memory**         | ~10-50MB per server                                                   |
-| **Context tokens** | ~500-2000 tokens per server description                               |
-| **Output limits**  | 10k token warning, 25k max (configurable via `MAX_MCP_OUTPUT_TOKENS`) |
-
-**Tips to reduce costs:**
-
-- Use profiles to switch between focused server sets
-- Disable servers you're not actively using
-- Consider HTTP/SSE servers for lower startup overhead
-- Use the dashboard to identify high-cost servers
 
 ## File Locations
 
 - **Claude Config**: `~/.claude.json`
 - **Project Config**: `.mcp.json` (project root)
 - **MCPick Registry**: `~/.claude/mcpick/servers.json`
-- **Backups**: `~/.claude/mcpick/backups/` (created on first backup)
-- **Profiles**: `~/.claude/mcpick/profiles/` (created on first save)
-- **Plugin State**: `~/.claude/mcpick/plugin-state.json` (created on
-  first toggle)
+- **Backups**: `~/.claude/mcpick/backups/`
+- **Profiles**: `~/.claude/mcpick/profiles/`
+- **Plugin State**: `~/.claude/mcpick/plugin-state.json`
 
 ## Safety Features
 
@@ -173,14 +219,6 @@ Understanding MCP costs:
 - **Validation**: Ensures all configurations are valid
 - **Plugin isolation**: Plugin changes only affect plugin state, not
   plugin files
-
-## Future Features
-
-mcpick-plus is prepared for future Claude Code features:
-
-- **Sub-agent discovery** - When Claude Code exposes agent APIs
-- **Slash command management** - Browse and organize custom commands
-- **Enhanced cost tracking** - Real-time usage monitoring
 
 ## Requirements
 

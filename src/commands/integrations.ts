@@ -22,7 +22,7 @@ import {
 	merge_project_scope,
 	merge_global_scope,
 	prepend_gateway,
-} from './init.js';
+} from '../core/layer-writers.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import {
 	get_project_mcp_json_path,

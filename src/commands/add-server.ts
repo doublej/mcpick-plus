@@ -238,7 +238,7 @@ export async function add_server(): Promise<void> {
 		const details = format_server_details(
 			validated_server as McpServer,
 		);
-		details.push(`Scope: ${get_layer_description(scope)}`);
+		details.push(`Layer: ${get_layer_description(scope)}`);
 
 		note(`Server to add:\n${details.join('\n')}`);
 
@@ -262,7 +262,7 @@ export async function add_server(): Promise<void> {
 			if (result.success) {
 				note(
 					`Server "${validated_server.name}" installed successfully!\n` +
-						`Scope: ${get_layer_description(scope)}\n` +
+						`Layer: ${get_layer_description(scope)}\n` +
 						`Also added to mcpick registry for profile management.`,
 				);
 			} else {
@@ -354,7 +354,7 @@ async function add_server_from_json(
 		const details = format_server_details(
 			validated_server as McpServer,
 		);
-		details.push(`Scope: ${get_layer_description(scope)}`);
+		details.push(`Layer: ${get_layer_description(scope)}`);
 
 		note(`Server to add:\n${details.join('\n')}`);
 
@@ -378,7 +378,7 @@ async function add_server_from_json(
 			if (result.success) {
 				note(
 					`Server "${validated_server.name}" installed successfully!\n` +
-						`Scope: ${get_layer_description(scope)}\n` +
+						`Layer: ${get_layer_description(scope)}\n` +
 						`Also added to mcpick registry for profile management.`,
 				);
 			} else {

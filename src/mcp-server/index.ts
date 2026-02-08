@@ -41,7 +41,7 @@ server.tool(
 
 server.tool(
 	'list_agents',
-	'List all available Claude Code agents with their MCP capabilities and scopes.',
+	'List all available Claude Code agents with their MCP capabilities and layers.',
 	{},
 	async () => ({
 		content: [{ type: 'text', text: await format_agents_list() }],
