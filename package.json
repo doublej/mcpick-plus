@@ -1,12 +1,13 @@
 {
 	"name": "mcpick-plus",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Enhanced MCP server configuration manager for Claude Code with plugin support and cost dashboard",
 	"type": "module",
 	"main": "./dist/index.js",
 	"bin": {
 		"mcpick-plus": "./dist/index.js",
-		"mcpick": "./dist/index.js"
+		"mcpick": "./dist/index.js",
+		"mcpick-plus-index": "./dist/mcp-server/index.js"
 	},
 	"scripts": {
 		"build": "bun tsc",
@@ -31,6 +32,7 @@
 	"license": "MIT",
 	"dependencies": {
 		"@clack/prompts": "^0.11.0",
+		"@modelcontextprotocol/sdk": "^1.26.0",
 		"valibot": "^1.2.0"
 	},
 	"devDependencies": {
