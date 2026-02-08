@@ -1,6 +1,6 @@
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
-import { McpScope, McpServer } from '../types.js';
+import { McpLayer, McpServer } from '../types.js';
 
 const execAsync = promisify(exec);
 
@@ -42,7 +42,7 @@ function is_valid_env_key(key: string): boolean {
  */
 function build_add_command(
 	server: McpServer,
-	scope: McpScope,
+	scope: McpLayer,
 ): string {
 	const parts: string[] = ['claude', 'mcp', 'add'];
 
@@ -90,7 +90,7 @@ function build_add_command(
  */
 export async function add_mcp_via_cli(
 	server: McpServer,
-	scope: McpScope,
+	scope: McpLayer,
 ): Promise<CliResult> {
 	// Check if CLI is available
 	const cli_available = await check_claude_cli();
@@ -147,7 +147,7 @@ export async function remove_mcp_via_cli(
 /**
  * Get the scope description for display
  */
-export function get_scope_description(scope: McpScope): string {
+export function get_layer_description(scope: McpLayer): string {
 	switch (scope) {
 		case 'local':
 			return 'This project only (default)';
@@ -163,20 +163,20 @@ export function get_scope_description(scope: McpScope): string {
 /**
  * Get scope options for select prompt
  */
-export function get_scope_options() {
+export function get_layer_options() {
 	return [
 		{
-			value: 'local' as McpScope,
+			value: 'local' as McpLayer,
 			label: 'Local',
 			hint: 'This project only (default)',
 		},
 		{
-			value: 'project' as McpScope,
+			value: 'project' as McpLayer,
 			label: 'Project',
 			hint: 'Shared via .mcp.json (git)',
 		},
 		{
-			value: 'user' as McpScope,
+			value: 'user' as McpLayer,
 			label: 'User (Global)',
 			hint: 'Available in all projects',
 		},

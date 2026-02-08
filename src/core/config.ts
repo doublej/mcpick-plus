@@ -1,7 +1,7 @@
 import { access, readFile, writeFile } from 'node:fs/promises';
 import {
 	ClaudeConfig,
-	McpScope,
+	McpLayer,
 	McpServer,
 	McpServerBase,
 } from '../types.js';
@@ -185,10 +185,10 @@ async function find_and_read_project_mcp_json(): Promise<string[]> {
 /**
  * Get currently enabled server names for a specific scope
  */
-export async function get_enabled_servers_for_scope(
-	scope: McpScope,
+export async function get_enabled_servers_for_layer(
+	layer: McpLayer,
 ): Promise<string[]> {
-	switch (scope) {
+	switch (layer) {
 		case 'local':
 			return read_local_mcp_servers();
 		case 'project':
@@ -203,7 +203,7 @@ export async function get_enabled_servers_for_scope(
 
 export interface ResolvedServer {
 	config: McpServerBase;
-	scope: McpScope;
+	layer: McpLayer;
 }
 
 /**
@@ -221,12 +221,12 @@ export async function resolve_server_config(
 		);
 		const parsed = JSON.parse(content);
 		const server = parsed.mcpServers?.[name];
-		if (server) return { config: server, scope: 'project' };
+		if (server) return { config: server, layer: 'project' };
 	} catch {
 		// not found
 	}
 
-	// 2. Local scope (.claude/settings.local.json)
+	// 2. Local layer (.claude/settings.local.json)
 	try {
 		const content = await readFile(
 			get_local_settings_path(),
@@ -234,16 +234,16 @@ export async function resolve_server_config(
 		);
 		const parsed = JSON.parse(content);
 		const server = parsed.mcpServers?.[name];
-		if (server) return { config: server, scope: 'local' };
+		if (server) return { config: server, layer: 'local' };
 	} catch {
 		// not found
 	}
 
-	// 3. User scope (~/.claude.json)
+	// 3. User layer (~/.claude.json)
 	try {
 		const full_config = await read_claude_config_full();
 		const server = full_config.mcpServers?.[name];
-		if (server) return { config: server, scope: 'user' };
+		if (server) return { config: server, layer: 'user' };
 	} catch {
 		// not found
 	}
@@ -251,7 +251,7 @@ export async function resolve_server_config(
 	// 4. Catalog fallback
 	const catalog = await get_merged_servers();
 	const entry = catalog.find((s) => s.name === name);
-	if (entry) return { config: entry.config, scope: 'project' };
+	if (entry) return { config: entry.config, layer: 'project' };
 
 	return null;
 }

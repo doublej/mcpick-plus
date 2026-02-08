@@ -3,20 +3,20 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { get_current_project_path } from '../utils/paths.js';
 
-export type AgentScope = 'project' | 'global';
+export type AgentLayer = 'project' | 'user';
 
 export interface SubAgent {
 	name: string;
 	description: string;
 	model?: string;
-	scope: AgentScope;
+	scope: AgentLayer;
 	mcpServers: string[];
 	tools: string[];
 	body: string;
 }
 
-function get_agents_dir(scope: AgentScope): string {
-	if (scope === 'global') return join(homedir(), '.claude', 'agents');
+function get_agents_dir(scope: AgentLayer): string {
+	if (scope === 'user') return join(homedir(), '.claude', 'agents');
 	return join(get_current_project_path(), '.claude', 'agents');
 }
 
@@ -54,7 +54,7 @@ export function parse_frontmatter(raw: string): {
 }
 
 async function read_agent(
-	scope: AgentScope,
+	scope: AgentLayer,
 	filename: string,
 ): Promise<SubAgent | null> {
 	try {
@@ -85,7 +85,7 @@ async function read_agent(
 }
 
 async function list_agents_for_scope(
-	scope: AgentScope,
+	scope: AgentLayer,
 ): Promise<SubAgent[]> {
 	let files: string[];
 	try {
@@ -102,9 +102,9 @@ async function list_agents_for_scope(
 }
 
 export async function discover_agents(
-	scopes?: AgentScope[],
+	scopes?: AgentLayer[],
 ): Promise<SubAgent[]> {
-	const target_scopes = scopes ?? ['project', 'global'];
+	const target_scopes = scopes ?? ['project', 'user'];
 	const all: SubAgent[] = [];
 	for (const s of target_scopes) {
 		all.push(...(await list_agents_for_scope(s)));

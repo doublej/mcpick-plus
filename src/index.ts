@@ -20,7 +20,7 @@ import {
 	agent_remove,
 	agent_remove_interactive,
 } from './commands/agent.js';
-import type { AgentScope } from './commands/agent.js';
+import type { AgentLayer } from './commands/agent.js';
 import {
 	init_interactive,
 	init_list,
@@ -58,13 +58,13 @@ interface CliArgs {
 	agentServers?: string[];
 	agentModel?: 'default' | 'sonnet' | 'haiku';
 	agentDescription?: string;
-	agentScope?: AgentScope;
+	agentScope?: AgentLayer;
 	// index flags
 	indexServer?: string;
 	indexTool?: string;
 	// prime flags
 	primeName?: string;
-	primeScope?: AgentScope;
+	primeScope?: AgentLayer;
 	// list flags
 	listScope?: 'project' | 'local' | 'user' | 'plugin';
 	// run flags
@@ -141,7 +141,7 @@ function parse_args(): CliArgs {
 				i++;
 			} else if (args[i] === '--scope') {
 				const scope = args[i + 1];
-				if (scope === 'project' || scope === 'global') {
+				if (scope === 'project' || scope === 'user') {
 					result.agentScope = scope;
 				}
 				i++;
@@ -211,7 +211,7 @@ function parse_args(): CliArgs {
 		for (let i = 1; i < args.length; i++) {
 			if (args[i] === '--scope') {
 				const scope = args[i + 1];
-				if (scope === 'project' || scope === 'global') {
+				if (scope === 'project' || scope === 'user') {
 					result.primeScope = scope;
 				}
 				i++;

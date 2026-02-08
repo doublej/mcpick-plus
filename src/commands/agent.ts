@@ -22,7 +22,7 @@ import {
 	prepend_gateway,
 } from './init.js';
 
-export type AgentScope = 'project' | 'global';
+export type AgentLayer = 'project' | 'user';
 type AgentModel = 'default' | 'sonnet' | 'haiku';
 
 interface AgentOpts {
@@ -30,16 +30,16 @@ interface AgentOpts {
 	description?: string;
 	servers: string[];
 	model: AgentModel;
-	scope: AgentScope;
+	scope: AgentLayer;
 }
 
-function get_agents_dir(scope: AgentScope = 'project'): string {
-	if (scope === 'global') return join(homedir(), '.claude', 'agents');
+function get_agents_dir(scope: AgentLayer = 'project'): string {
+	if (scope === 'user') return join(homedir(), '.claude', 'agents');
 	return join(get_current_project_path(), '.claude', 'agents');
 }
 
-function scope_label(scope: AgentScope): string {
-	return scope === 'global' ? '~/.claude/agents/' : '.claude/agents/';
+function scope_label(scope: AgentLayer): string {
+	return scope === 'user' ? '~/.claude/agents/' : '.claude/agents/';
 }
 
 function validate_agent_name(name: string): string | undefined {
@@ -159,7 +159,7 @@ function build_agent_markdown(
 async function write_agent_file(
 	name: string,
 	content: string,
-	scope: AgentScope = 'project',
+	scope: AgentLayer = 'project',
 ): Promise<string> {
 	const dir = get_agents_dir(scope);
 	await ensure_directory_exists(dir);
@@ -169,7 +169,7 @@ async function write_agent_file(
 }
 
 async function list_agent_files(
-	scope: AgentScope,
+	scope: AgentLayer,
 ): Promise<string[]> {
 	try {
 		return (await readdir(get_agents_dir(scope))).filter((f) =>
@@ -180,10 +180,10 @@ async function list_agent_files(
 	}
 }
 
-export async function agent_list(scope?: AgentScope): Promise<void> {
-	const scopes: AgentScope[] = scope
+export async function agent_list(scope?: AgentLayer): Promise<void> {
+	const scopes: AgentLayer[] = scope
 		? [scope]
-		: ['project', 'global'];
+		: ['project', 'user'];
 	let found = false;
 
 	for (const s of scopes) {
@@ -206,7 +206,7 @@ export async function agent_noninteractive(opts: {
 	description?: string;
 	servers: string[];
 	model: AgentModel;
-	scope: AgentScope;
+	scope: AgentLayer;
 }): Promise<void> {
 	const name_error = validate_agent_name(opts.name);
 	if (name_error) throw new Error(name_error);
@@ -243,7 +243,7 @@ export async function agent_noninteractive(opts: {
 
 export async function agent_remove(opts: {
 	name: string;
-	scope: AgentScope;
+	scope: AgentLayer;
 }): Promise<void> {
 	const name_error = validate_agent_name(opts.name);
 	if (name_error) throw new Error(name_error);
@@ -261,8 +261,8 @@ export async function agent_remove(opts: {
 	}
 }
 
-async function ask_scope(): Promise<AgentScope | null> {
-	const scope = await select<AgentScope>({
+async function ask_scope(): Promise<AgentLayer | null> {
+	const scope = await select<AgentLayer>({
 		message: 'Scope:',
 		options: [
 			{
@@ -271,8 +271,8 @@ async function ask_scope(): Promise<AgentScope | null> {
 				hint: '.claude/agents/ (shared via git)',
 			},
 			{
-				value: 'global',
-				label: 'Global',
+				value: 'user',
+				label: 'User',
 				hint: '~/.claude/agents/ (all projects)',
 			},
 		],

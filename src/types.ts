@@ -38,14 +38,14 @@ export type MenuAction =
 	| 'remove-agent'
 	| 'exit';
 
-// Scope for MCP server installation
+// Layer for MCP integration installation
 // - local: Project-specific in ~/.claude.json (default)
 // - project: Shared via .mcp.json in project root
 // - user: Global in ~/.claude.json for all projects
 // - plugin: Bundled in installed plugins
-export type McpScope = 'local' | 'project' | 'user' | 'plugin';
+export type McpLayer = 'local' | 'project' | 'user' | 'plugin';
 
-// Scope for plugins specifically
+// Layer for plugins specifically
 export type PluginScope = 'user' | 'project';
 
 // Plugin discovered from ~/.claude/plugins or .claude/plugins

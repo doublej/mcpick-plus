@@ -1,12 +1,12 @@
 import { confirm, log, note, select, text } from '@clack/prompts';
 import { add_server_to_registry } from '../core/registry.js';
 import { validate_mcp_server } from '../core/validation.js';
-import { McpScope, McpServer } from '../types.js';
+import { McpLayer, McpServer } from '../types.js';
 import {
 	add_mcp_via_cli,
 	check_claude_cli,
-	get_scope_options,
-	get_scope_description,
+	get_layer_options,
+	get_layer_description,
 } from '../utils/claude-cli.js';
 
 function format_server_details(server: McpServer): string[] {
@@ -49,9 +49,9 @@ export async function add_server(): Promise<void> {
 		const cli_available = await check_claude_cli();
 
 		// First, ask where to install the server (scope)
-		const scope = await select<McpScope>({
+		const scope = await select<McpLayer>({
 			message: 'Where should this server be installed?',
-			options: get_scope_options(),
+			options: get_layer_options(),
 			initialValue: 'local',
 		});
 
@@ -238,7 +238,7 @@ export async function add_server(): Promise<void> {
 		const details = format_server_details(
 			validated_server as McpServer,
 		);
-		details.push(`Scope: ${get_scope_description(scope)}`);
+		details.push(`Scope: ${get_layer_description(scope)}`);
 
 		note(`Server to add:\n${details.join('\n')}`);
 
@@ -262,7 +262,7 @@ export async function add_server(): Promise<void> {
 			if (result.success) {
 				note(
 					`Server "${validated_server.name}" installed successfully!\n` +
-						`Scope: ${get_scope_description(scope)}\n` +
+						`Scope: ${get_layer_description(scope)}\n` +
 						`Also added to mcpick registry for profile management.`,
 				);
 			} else {
@@ -287,7 +287,7 @@ export async function add_server(): Promise<void> {
 }
 
 async function add_server_from_json(
-	scope: McpScope,
+	scope: McpLayer,
 	cli_available: boolean,
 ): Promise<void> {
 	const json_input = await text({
@@ -354,7 +354,7 @@ async function add_server_from_json(
 		const details = format_server_details(
 			validated_server as McpServer,
 		);
-		details.push(`Scope: ${get_scope_description(scope)}`);
+		details.push(`Scope: ${get_layer_description(scope)}`);
 
 		note(`Server to add:\n${details.join('\n')}`);
 
@@ -378,7 +378,7 @@ async function add_server_from_json(
 			if (result.success) {
 				note(
 					`Server "${validated_server.name}" installed successfully!\n` +
-						`Scope: ${get_scope_description(scope)}\n` +
+						`Scope: ${get_layer_description(scope)}\n` +
 						`Also added to mcpick registry for profile management.`,
 				);
 			} else {

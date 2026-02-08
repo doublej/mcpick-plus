@@ -13,7 +13,7 @@ export async function run_list_tools(server: string): Promise<void> {
 		);
 	}
 
-	log.info(`Tools for ${server} (${resolved.scope}):`);
+	log.info(`Tools for ${server} (${resolved.layer}):`);
 	const tools = await list_server_tools(resolved.config);
 	if (tools.length === 0) {
 		log.info('  (no tools)');

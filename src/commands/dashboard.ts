@@ -1,13 +1,13 @@
 import { log, note } from '@clack/prompts';
 import {
-	get_enabled_servers_for_scope,
+	get_enabled_servers_for_layer,
 	read_claude_config,
 } from '../core/config.js';
 import {
 	discover_plugins,
 	count_plugin_servers,
 } from '../core/plugins.js';
-import type { McpServerBase, McpScope } from '../types.js';
+import type { McpServerBase, McpLayer } from '../types.js';
 import {
 	calculate_metrics,
 	format_dashboard,
@@ -32,12 +32,12 @@ async function gather_all_servers(): Promise<{
 
 	// Project scope
 	const project_server_names =
-		await get_enabled_servers_for_scope('project');
+		await get_enabled_servers_for_layer('project');
 	by_scope.set('project', project_server_names.length);
 
 	// Local scope
 	const local_server_names =
-		await get_enabled_servers_for_scope('local');
+		await get_enabled_servers_for_layer('local');
 	by_scope.set('local', local_server_names.length);
 
 	// Plugin scope

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { discover_agents, type AgentScope } from '../core/agents.js';
+import { discover_agents, type AgentLayer } from '../core/agents.js';
 import { read_claude_config } from '../core/config.js';
 import { discover_plugins } from '../core/plugins.js';
 import { list_profiles, load_profile } from '../core/profile.js';
@@ -118,7 +118,7 @@ async function build_full_overview(): Promise<string> {
 		const project_agents = agents.filter(
 			(a) => a.scope === 'project',
 		);
-		const global_agents = agents.filter((a) => a.scope === 'global');
+		const global_agents = agents.filter((a) => a.scope === 'user');
 		if (project_agents.length > 0) {
 			lines.push(
 				`- Project: ${project_agents.map((a) => a.name).join(', ')}`,
@@ -248,7 +248,7 @@ async function build_full_overview(): Promise<string> {
 
 export async function prime(opts: {
 	name?: string;
-	scope?: AgentScope;
+	scope?: AgentLayer;
 }): Promise<void> {
 	if (opts.name) {
 		const scopes = opts.scope ? [opts.scope] : undefined;

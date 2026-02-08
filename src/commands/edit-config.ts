@@ -2,7 +2,7 @@ import { log, multiselect, note, select } from '@clack/prompts';
 import {
 	create_config_from_servers,
 	get_enabled_servers,
-	get_enabled_servers_for_scope,
+	get_enabled_servers_for_layer,
 	read_claude_config,
 	write_claude_config,
 } from '../core/config.js';
@@ -11,12 +11,12 @@ import {
 	catalog_entry_to_server,
 	get_merged_servers,
 } from '../data/catalog.js';
-import { McpScope } from '../types.js';
+import { McpLayer } from '../types.js';
 import {
 	add_mcp_via_cli,
 	check_claude_cli,
-	get_scope_description,
-	get_scope_options,
+	get_layer_description,
+	get_layer_options,
 	remove_mcp_via_cli,
 } from '../utils/claude-cli.js';
 
@@ -26,9 +26,9 @@ export async function edit_config(): Promise<void> {
 		const cli_available = await check_claude_cli();
 
 		// Ask which scope to edit
-		const scope = await select<McpScope>({
+		const scope = await select<McpLayer>({
 			message: 'Which configuration do you want to edit?',
-			options: get_scope_options(),
+			options: get_layer_options(),
 			initialValue: 'local',
 		});
 
@@ -60,7 +60,7 @@ export async function edit_config(): Promise<void> {
 
 		// Get currently enabled servers for the selected scope
 		const currently_enabled =
-			await get_enabled_servers_for_scope(scope);
+			await get_enabled_servers_for_layer(scope);
 
 		const server_choices = all_servers.map((server) => ({
 			value: server.name,
@@ -69,7 +69,7 @@ export async function edit_config(): Promise<void> {
 		}));
 
 		const selected_server_names = await multiselect({
-			message: `Select MCP servers for ${get_scope_description(scope)}:`,
+			message: `Select MCP servers for ${get_layer_description(scope)}:`,
 			options: server_choices,
 			initialValues: currently_enabled,
 			required: false,
@@ -126,13 +126,13 @@ export async function edit_config(): Promise<void> {
 			if (error_count > 0) {
 				note(
 					`Configuration updated with ${error_count} errors.\n` +
-						`Scope: ${get_scope_description(scope)}\n` +
+						`Scope: ${get_layer_description(scope)}\n` +
 						`Added: ${servers_to_add.length}, Removed: ${servers_to_remove.length}`,
 				);
 			} else {
 				note(
 					`Configuration updated!\n` +
-						`Scope: ${get_scope_description(scope)}\n` +
+						`Scope: ${get_layer_description(scope)}\n` +
 						`Enabled servers: ${selected_servers.length}`,
 				);
 			}
