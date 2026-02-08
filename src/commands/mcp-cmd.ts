@@ -76,8 +76,11 @@ async function call_cmd(args: ParsedArgs): Promise<void> {
 	if (typeof json_value === 'string') {
 		try {
 			Object.assign(call_args, JSON.parse(json_value));
-		} catch {
-			// invalid JSON, skip
+		} catch (e) {
+			console.error(
+				`Invalid JSON for --json flag: ${(e as Error).message}\nReceived: ${json_value}`,
+			);
+			process.exit(1);
 		}
 	}
 
