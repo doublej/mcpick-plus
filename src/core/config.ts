@@ -8,9 +8,11 @@ import {
 import {
 	get_claude_config_path,
 	get_current_project_path,
+	get_local_settings_path,
 	get_project_mcp_json_path,
 } from '../utils/paths.js';
 import { validate_claude_config } from './validation.js';
+import { get_merged_servers } from '../data/catalog.js';
 
 export async function read_claude_config(): Promise<ClaudeConfig> {
 	const config_path = get_claude_config_path();
@@ -197,4 +199,59 @@ export async function get_enabled_servers_for_scope(
 			// Plugin servers are handled separately via plugins.ts
 			return [];
 	}
+}
+
+export interface ResolvedServer {
+	config: McpServerBase;
+	scope: McpScope;
+}
+
+/**
+ * Resolve a server name to its full config by searching all scopes.
+ * Order: project (.mcp.json) → local (.claude/settings.local.json) → user (~/.claude.json) → catalog
+ */
+export async function resolve_server_config(
+	name: string,
+): Promise<ResolvedServer | null> {
+	// 1. Project scope (.mcp.json)
+	try {
+		const content = await readFile(
+			get_project_mcp_json_path(),
+			'utf-8',
+		);
+		const parsed = JSON.parse(content);
+		const server = parsed.mcpServers?.[name];
+		if (server) return { config: server, scope: 'project' };
+	} catch {
+		// not found
+	}
+
+	// 2. Local scope (.claude/settings.local.json)
+	try {
+		const content = await readFile(
+			get_local_settings_path(),
+			'utf-8',
+		);
+		const parsed = JSON.parse(content);
+		const server = parsed.mcpServers?.[name];
+		if (server) return { config: server, scope: 'local' };
+	} catch {
+		// not found
+	}
+
+	// 3. User scope (~/.claude.json)
+	try {
+		const full_config = await read_claude_config_full();
+		const server = full_config.mcpServers?.[name];
+		if (server) return { config: server, scope: 'user' };
+	} catch {
+		// not found
+	}
+
+	// 4. Catalog fallback
+	const catalog = await get_merged_servers();
+	const entry = catalog.find((s) => s.name === name);
+	if (entry) return { config: entry.config, scope: 'project' };
+
+	return null;
 }
