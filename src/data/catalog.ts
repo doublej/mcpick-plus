@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises';
-import { McpServerBase } from '../types.js';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { McpServer, McpServerBase } from '../types.js';
 import { get_server_registry_path } from '../utils/paths.js';
+import catalogData from './catalog.json' with { type: 'json' };
 
 export interface CatalogEntry {
 	name: string;
@@ -8,26 +11,22 @@ export interface CatalogEntry {
 	config: McpServerBase;
 }
 
-export const SERVER_CATALOG: CatalogEntry[] = [
-	{
-		name: 'context7',
-		description: 'Up-to-date docs and code examples for any library',
-		config: {
-			type: 'stdio',
-			command: 'npx',
-			args: ['-y', '@upstash/context7-mcp@latest'],
-		},
-	},
-	{
-		name: 'consult-user-mcp',
-		description: 'Ask the user questions via native macOS dialogs',
-		config: {
-			type: 'stdio',
-			command: 'npx',
-			args: ['-y', 'consult-user-mcp@latest'],
-		},
-	},
-];
+export const SERVER_CATALOG: CatalogEntry[] =
+	catalogData.servers as CatalogEntry[];
+
+export function catalog_entry_to_server(
+	entry: CatalogEntry,
+): McpServer {
+	const { config, ...rest } = entry;
+	return { ...rest, ...config } as McpServer;
+}
+
+export function get_catalog_path(): string {
+	return join(
+		dirname(fileURLToPath(import.meta.url)),
+		'catalog.json',
+	);
+}
 
 /**
  * Merge catalog entries with user registry servers.

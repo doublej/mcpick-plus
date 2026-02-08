@@ -6,10 +6,11 @@ import {
 	read_claude_config,
 	write_claude_config,
 } from '../core/config.js';
+import { sync_servers_to_registry } from '../core/registry.js';
 import {
-	get_all_available_servers,
-	sync_servers_to_registry,
-} from '../core/registry.js';
+	catalog_entry_to_server,
+	get_merged_servers,
+} from '../data/catalog.js';
 import { McpScope } from '../types.js';
 import {
 	add_mcp_via_cli,
@@ -36,7 +37,9 @@ export async function edit_config(): Promise<void> {
 		const current_config = await read_claude_config();
 
 		// If registry is empty but .claude.json has servers, populate registry from config
-		let all_servers = await get_all_available_servers();
+		let all_servers = (await get_merged_servers()).map(
+			catalog_entry_to_server,
+		);
 		if (all_servers.length === 0 && current_config.mcpServers) {
 			const current_servers = get_enabled_servers(current_config);
 			if (current_servers.length > 0) {
