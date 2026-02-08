@@ -26,16 +26,14 @@ export interface BackupInfo {
 }
 
 export type MenuAction =
-	| 'edit-config'
-	| 'manage-plugins'
+	| 'integrations'
+	| 'agents'
+	| 'profiles'
+	| 'plugins'
+	| 'layers'
 	| 'dashboard'
 	| 'backup'
-	| 'add-server'
 	| 'restore'
-	| 'load-profile'
-	| 'save-profile'
-	| 'create-agent'
-	| 'remove-agent'
 	| 'exit';
 
 // Layer for MCP integration installation

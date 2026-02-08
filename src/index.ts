@@ -4,14 +4,11 @@ import {
 	cancel,
 	intro,
 	isCancel,
-	log,
 	outro,
 	select,
-	text,
 } from '@clack/prompts';
 import { parse_args } from './cli/parse-args.js';
 import { route } from './cli/router.js';
-import { add_server } from './commands/add-server.js';
 import { backup_config } from './commands/backup.js';
 import { show_dashboard } from './commands/dashboard.js';
 import { edit_config } from './commands/edit-config.js';
@@ -21,15 +18,9 @@ import {
 } from './commands/agent.js';
 import { manage_plugins } from './commands/plugins.js';
 import { restore_config } from './commands/restore.js';
-import { write_claude_config } from './core/config.js';
-import {
-	list_profiles,
-	load_profile,
-	save_profile,
-} from './core/profile.js';
 import type { MenuAction } from './types.js';
 
-// ── Branch registrations (lazy-loaded in each stage) ──────────────────
+// ── Branch registrations ──────────────────────────────────────────────
 
 async function register_branches(): Promise<void> {
 	const integrations = await import('./commands/integrations.js');
@@ -47,56 +38,133 @@ async function register_branches(): Promise<void> {
 	overview_cmd.register();
 }
 
-// ── Interactive menu helpers ──────────────────────────────────────────
+// ── 2-level interactive sub-menus ─────────────────────────────────────
 
-async function handle_load_profile(): Promise<void> {
-	const profiles = await list_profiles();
-
-	if (profiles.length === 0) {
-		log.warn('No profiles found');
-		log.info(
-			'Save a profile first or create one in ~/.claude/mcpick/profiles/',
-		);
-		return;
-	}
-
-	const profile_name = await select({
-		message: 'Select a profile to load:',
-		options: profiles.map((p) => ({
-			value: p.name,
-			label: p.name,
-			hint: `${p.serverCount} integrations`,
-		})),
+async function integrations_submenu(): Promise<void> {
+	const action = await select({
+		message: 'Integrations:',
+		options: [
+			{
+				value: 'enable-disable',
+				label: 'Enable / Disable',
+				hint: 'Toggle MCP integrations on/off',
+			},
+			{
+				value: 'add',
+				label: 'Add new',
+				hint: 'Register a custom MCP integration',
+			},
+			{ value: 'back', label: 'Back' },
+		],
 	});
+	if (isCancel(action) || action === 'back') return;
 
-	if (isCancel(profile_name)) return;
-
-	const profile_config = await load_profile(profile_name);
-	await write_claude_config(profile_config);
-	const count = Object.keys(profile_config.mcpServers || {}).length;
-	log.success(
-		`Profile '${profile_name}' applied (${count} integrations)`,
-	);
+	if (action === 'enable-disable') await edit_config();
+	else if (action === 'add') {
+		const { add_server } = await import('./commands/add-server.js');
+		await add_server();
+	}
 }
 
-async function handle_save_profile(): Promise<void> {
-	const name = await text({
-		message: 'Profile name:',
-		placeholder: 'e.g. database, web-dev, minimal',
-		validate: (value) => {
-			if (!value || value.trim().length === 0) {
-				return 'Profile name is required';
-			}
-			if (!/^[\w-]+$/.test(value)) {
-				return 'Use only letters, numbers, underscores, hyphens';
-			}
-		},
+async function agents_submenu(): Promise<void> {
+	const action = await select({
+		message: 'Agents:',
+		options: [
+			{
+				value: 'create',
+				label: 'Create agent',
+				hint: 'Create a .claude/agents/ file',
+			},
+			{
+				value: 'remove',
+				label: 'Remove agent',
+				hint: 'Delete an agent file',
+			},
+			{ value: 'back', label: 'Back' },
+		],
 	});
+	if (isCancel(action) || action === 'back') return;
 
-	if (isCancel(name)) return;
+	if (action === 'create') await agent_interactive();
+	else if (action === 'remove') await agent_remove_interactive();
+}
 
-	const count = await save_profile(name);
-	log.success(`Profile '${name}' saved (${count} integrations)`);
+async function profiles_submenu(): Promise<void> {
+	const { list_profiles, load_profile, save_profile } =
+		await import('./core/profile.js');
+	const { write_claude_config } = await import('./core/config.js');
+	const {
+		isCancel: ic,
+		select: sel,
+		text: txt,
+		log,
+	} = await import('@clack/prompts');
+
+	const action = await sel({
+		message: 'Profiles:',
+		options: [
+			{
+				value: 'load',
+				label: 'Load profile',
+				hint: 'Apply a saved profile',
+			},
+			{
+				value: 'save',
+				label: 'Save profile',
+				hint: 'Save current config as profile',
+			},
+			{
+				value: 'list',
+				label: 'List profiles',
+				hint: 'Show all saved profiles',
+			},
+			{ value: 'back', label: 'Back' },
+		],
+	});
+	if (ic(action) || action === 'back') return;
+
+	if (action === 'list') {
+		const profiles = await list_profiles();
+		if (profiles.length === 0) {
+			log.warn('No profiles found');
+			return;
+		}
+		for (const p of profiles) {
+			log.info(`${p.name} (${p.serverCount} integrations)`);
+		}
+	} else if (action === 'load') {
+		const profiles = await list_profiles();
+		if (profiles.length === 0) {
+			log.warn('No profiles found');
+			return;
+		}
+		const name = await sel({
+			message: 'Select a profile to load:',
+			options: profiles.map((p) => ({
+				value: p.name,
+				label: p.name,
+				hint: `${p.serverCount} integrations`,
+			})),
+		});
+		if (ic(name)) return;
+		const config = await load_profile(name);
+		await write_claude_config(config);
+		const count = Object.keys(config.mcpServers || {}).length;
+		log.success(`Profile '${name}' applied (${count} integrations)`);
+	} else if (action === 'save') {
+		const name = await txt({
+			message: 'Profile name:',
+			placeholder: 'e.g. database, web-dev, minimal',
+			validate: (v) => {
+				if (!v?.trim()) return 'Profile name is required';
+				if (!/^[\w-]+$/.test(v))
+					return 'Use only letters, numbers, underscores, hyphens';
+			},
+		});
+		if (ic(name)) return;
+		const count = await save_profile(name);
+		log.success(`Profile '${name}' saved (${count} integrations)`);
+	}
 }
 
 // ── Interactive menu ──────────────────────────────────────────────────
@@ -110,18 +178,33 @@ async function interactive_menu(): Promise<void> {
 				message: 'What would you like to do?',
 				options: [
 					{
-						value: 'edit-config' as MenuAction,
-						label: 'Enable / Disable integrations',
-						hint: 'Toggle MCP integrations on/off',
+						value: 'integrations' as MenuAction,
+						label: 'Integrations',
+						hint: 'Enable, disable, or add MCP integrations',
 					},
 					{
-						value: 'manage-plugins' as MenuAction,
-						label: 'Manage plugins',
+						value: 'agents' as MenuAction,
+						label: 'Agents',
+						hint: 'Create or remove agents',
+					},
+					{
+						value: 'profiles' as MenuAction,
+						label: 'Profiles',
+						hint: 'Save, load, or list profiles',
+					},
+					{
+						value: 'plugins' as MenuAction,
+						label: 'Plugins',
 						hint: 'Toggle plugins and their MCPs',
 					},
 					{
+						value: 'layers' as MenuAction,
+						label: 'Layers',
+						hint: 'View config paths and effective config',
+					},
+					{
 						value: 'dashboard' as MenuAction,
-						label: 'MCP cost dashboard',
+						label: 'Dashboard',
 						hint: 'Analyse token & performance costs',
 					},
 					{
@@ -130,34 +213,9 @@ async function interactive_menu(): Promise<void> {
 						hint: 'Create a timestamped backup',
 					},
 					{
-						value: 'add-server' as MenuAction,
-						label: 'Add integration',
-						hint: 'Register a new MCP integration',
-					},
-					{
 						value: 'restore' as MenuAction,
 						label: 'Restore from backup',
 						hint: 'Restore from a previous backup',
-					},
-					{
-						value: 'load-profile' as MenuAction,
-						label: 'Load profile',
-						hint: 'Apply a saved profile',
-					},
-					{
-						value: 'save-profile' as MenuAction,
-						label: 'Save profile',
-						hint: 'Save current config as profile',
-					},
-					{
-						value: 'create-agent' as MenuAction,
-						label: 'Create agent',
-						hint: 'Create a .claude/agents/ file',
-					},
-					{
-						value: 'remove-agent' as MenuAction,
-						label: 'Remove agent',
-						hint: 'Delete an agent file',
 					},
 					{
 						value: 'exit' as MenuAction,
@@ -173,35 +231,38 @@ async function interactive_menu(): Promise<void> {
 			}
 
 			switch (action) {
-				case 'edit-config':
-					await edit_config();
+				case 'integrations':
+					await integrations_submenu();
 					break;
-				case 'manage-plugins':
+				case 'agents':
+					await agents_submenu();
+					break;
+				case 'profiles':
+					await profiles_submenu();
+					break;
+				case 'plugins':
 					await manage_plugins();
 					break;
+				case 'layers': {
+					const paths = await import('./utils/paths.js');
+					console.log('');
+					console.log(
+						`project    ${paths.get_project_mcp_json_path()}`,
+					);
+					console.log(
+						`local      ${paths.get_local_settings_path()}`,
+					);
+					console.log(`user       ${paths.get_claude_config_path()}`);
+					break;
+				}
 				case 'dashboard':
 					await show_dashboard();
 					break;
 				case 'backup':
 					await backup_config();
 					break;
-				case 'add-server':
-					await add_server();
-					break;
 				case 'restore':
 					await restore_config();
-					break;
-				case 'load-profile':
-					await handle_load_profile();
-					break;
-				case 'save-profile':
-					await handle_save_profile();
-					break;
-				case 'create-agent':
-					await agent_interactive();
-					break;
-				case 'remove-agent':
-					await agent_remove_interactive();
 					break;
 				case 'exit':
 					outro('Goodbye!');
@@ -235,16 +296,13 @@ async function interactive_menu(): Promise<void> {
 async function main(): Promise<void> {
 	const args = parse_args();
 
-	// Apply --cwd if provided
 	if (args.global.cwd) process.chdir(args.global.cwd);
 
 	await register_branches();
 
-	// Try 2-level routing first
 	const handled = await route(args);
 	if (handled) return;
 
-	// No branch provided — launch interactive menu
 	await interactive_menu();
 }
 

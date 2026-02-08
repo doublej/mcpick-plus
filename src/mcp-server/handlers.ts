@@ -11,15 +11,15 @@ export function format_index(context: 'cli' | 'mcp' = 'mcp'): string {
 	);
 	const hint =
 		context === 'cli'
-			? 'Details: mcpick-plus index <name>'
+			? 'Details: mcpick-plus integrations describe <name>'
 			: 'Use get_description("name") for full details and tools.';
 	return [
-		`${INDEX_CATALOG.length} servers available:`,
+		`${INDEX_CATALOG.length} integrations available:`,
 		'',
 		...lines,
 		'',
 		hint,
-		'Enable with: bunx mcpick-plus init --servers "name" --scope project',
+		'Enable with: bunx mcpick-plus integrations enable <name> --layer project',
 	].join('\n');
 }
 
@@ -48,9 +48,9 @@ function format_single_description(
 	if (!entry) {
 		const hint =
 			context === 'cli'
-				? 'Run mcpick-plus index to see available servers.'
-				: 'Call index() to see available servers.';
-		return `Unknown server: "${name}". ${hint}`;
+				? 'Run mcpick-plus integrations catalog to see available integrations.'
+				: 'Call index() to see available integrations.';
+		return `Unknown integration: "${name}". ${hint}`;
 	}
 	return format_entry(entry);
 }
@@ -69,7 +69,7 @@ function format_entry(entry: IndexEntry): string {
 		`Tools (${entry.tools.length}):`,
 		tools_list,
 		'',
-		`Enable: bunx mcpick-plus init --servers "${entry.name}" --scope project`,
+		`Enable: bunx mcpick-plus integrations enable ${entry.name} --layer project`,
 	].join('\n');
 }
 
