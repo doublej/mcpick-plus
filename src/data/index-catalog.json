@@ -1,0 +1,407 @@
+{
+	"servers": [
+		{
+			"name": "context7",
+			"tags": ["docs", "code-examples", "library-reference"],
+			"description": "Up-to-date documentation and code examples for any library",
+			"tools": [
+				{
+					"name": "resolve-library-id",
+					"description": "Find the Context7 library ID for a package name"
+				},
+				{
+					"name": "query-docs",
+					"description": "Query documentation and code examples for a resolved library"
+				}
+			]
+		},
+		{
+			"name": "consult-user-mcp",
+			"tags": ["user-input", "dialogs", "confirmation", "macos"],
+			"description": "Ask the user questions via native macOS dialogs",
+			"tools": [
+				{
+					"name": "ask_confirmation",
+					"description": "Yes/No dialog with customisable labels"
+				},
+				{
+					"name": "ask_multiple_choice",
+					"description": "List picker with single or multi-select"
+				},
+				{
+					"name": "ask_text_input",
+					"description": "Free-form text input with optional hidden mode"
+				},
+				{
+					"name": "ask_questions",
+					"description": "Multi-question wizard or accordion flow"
+				},
+				{
+					"name": "notify_user",
+					"description": "Non-blocking macOS notification banner"
+				}
+			]
+		},
+		{
+			"name": "puppeteer",
+			"tags": [
+				"browser",
+				"automation",
+				"screenshots",
+				"scraping",
+				"testing"
+			],
+			"description": "Browser automation for web scraping, testing, and screenshots",
+			"tools": [
+				{
+					"name": "puppeteer_navigate",
+					"description": "Navigate to a URL in the browser"
+				},
+				{
+					"name": "puppeteer_screenshot",
+					"description": "Take a screenshot of the current page or element"
+				},
+				{
+					"name": "puppeteer_click",
+					"description": "Click an element on the page"
+				},
+				{
+					"name": "puppeteer_fill",
+					"description": "Fill out an input field"
+				},
+				{
+					"name": "puppeteer_select",
+					"description": "Select an option from a dropdown"
+				},
+				{
+					"name": "puppeteer_hover",
+					"description": "Hover over an element"
+				},
+				{
+					"name": "puppeteer_evaluate",
+					"description": "Execute JavaScript in the browser console"
+				}
+			]
+		},
+		{
+			"name": "filesystem",
+			"tags": ["files", "directories", "read", "write", "search"],
+			"description": "Read, write, and manage files and directories",
+			"tools": [
+				{
+					"name": "read_file",
+					"description": "Read contents of a file"
+				},
+				{
+					"name": "write_file",
+					"description": "Write content to a file"
+				},
+				{
+					"name": "list_directory",
+					"description": "List files and directories"
+				},
+				{
+					"name": "search_files",
+					"description": "Search for files matching a pattern"
+				},
+				{
+					"name": "move_file",
+					"description": "Move or rename a file"
+				},
+				{
+					"name": "get_file_info",
+					"description": "Get file metadata (size, dates, permissions)"
+				}
+			]
+		},
+		{
+			"name": "github",
+			"tags": ["git", "repos", "issues", "pull-requests", "ci"],
+			"description": "GitHub API access for repos, issues, PRs, and actions",
+			"tools": [
+				{
+					"name": "create_or_update_file",
+					"description": "Create or update a file in a repository"
+				},
+				{
+					"name": "search_repositories",
+					"description": "Search GitHub repositories"
+				},
+				{
+					"name": "create_issue",
+					"description": "Create a new issue"
+				},
+				{
+					"name": "create_pull_request",
+					"description": "Create a new pull request"
+				},
+				{
+					"name": "list_commits",
+					"description": "List commits on a branch"
+				},
+				{
+					"name": "get_file_contents",
+					"description": "Get contents of a file from a repo"
+				}
+			]
+		},
+		{
+			"name": "notion",
+			"tags": ["notes", "databases", "wiki", "knowledge-base"],
+			"description": "Read and update Notion workspaces via the official API",
+			"tools": [
+				{
+					"name": "notion_search",
+					"description": "Search across pages and databases"
+				},
+				{
+					"name": "notion_get_page",
+					"description": "Retrieve a page by ID"
+				},
+				{
+					"name": "notion_create_page",
+					"description": "Create a new page"
+				},
+				{
+					"name": "notion_update_page",
+					"description": "Update page properties"
+				},
+				{
+					"name": "notion_query_database",
+					"description": "Query a database with filters and sorts"
+				}
+			]
+		},
+		{
+			"name": "google-workspace",
+			"tags": ["email", "calendar", "drive", "docs", "sheets"],
+			"description": "Google Workspace: Gmail, Calendar, Drive, Docs, Sheets",
+			"tools": [
+				{
+					"name": "gmail_send",
+					"description": "Send an email via Gmail"
+				},
+				{
+					"name": "gmail_search",
+					"description": "Search emails"
+				},
+				{
+					"name": "calendar_list_events",
+					"description": "List calendar events"
+				},
+				{
+					"name": "calendar_create_event",
+					"description": "Create a calendar event"
+				},
+				{
+					"name": "drive_search",
+					"description": "Search Google Drive files"
+				},
+				{
+					"name": "drive_read",
+					"description": "Read a file from Drive"
+				}
+			]
+		},
+		{
+			"name": "postgres",
+			"tags": ["database", "sql", "query", "schema"],
+			"description": "PostgreSQL database access for queries and schema inspection",
+			"tools": [
+				{
+					"name": "query",
+					"description": "Execute a read-only SQL query"
+				},
+				{
+					"name": "list_tables",
+					"description": "List all tables in the database"
+				},
+				{
+					"name": "describe_table",
+					"description": "Get column definitions for a table"
+				}
+			]
+		},
+		{
+			"name": "sqlite",
+			"tags": ["database", "sql", "local", "embedded"],
+			"description": "SQLite database access for local databases",
+			"tools": [
+				{
+					"name": "read_query",
+					"description": "Execute a SELECT query"
+				},
+				{
+					"name": "write_query",
+					"description": "Execute INSERT/UPDATE/DELETE"
+				},
+				{
+					"name": "list_tables",
+					"description": "List all tables"
+				},
+				{
+					"name": "describe_table",
+					"description": "Get table schema"
+				},
+				{
+					"name": "create_table",
+					"description": "Create a new table"
+				}
+			]
+		},
+		{
+			"name": "slack",
+			"tags": ["messaging", "channels", "notifications", "team"],
+			"description": "Slack workspace access for messages, channels, and users",
+			"tools": [
+				{
+					"name": "send_message",
+					"description": "Send a message to a channel or user"
+				},
+				{
+					"name": "search_messages",
+					"description": "Search messages across channels"
+				},
+				{
+					"name": "list_channels",
+					"description": "List available channels"
+				},
+				{
+					"name": "get_channel_history",
+					"description": "Get recent messages from a channel"
+				}
+			]
+		},
+		{
+			"name": "brave-search",
+			"tags": ["search", "web", "news", "local"],
+			"description": "Web search via Brave Search API",
+			"tools": [
+				{
+					"name": "brave_web_search",
+					"description": "Search the web"
+				},
+				{
+					"name": "brave_local_search",
+					"description": "Search for local businesses and places"
+				}
+			]
+		},
+		{
+			"name": "fetch",
+			"tags": ["http", "api", "web", "scraping"],
+			"description": "Fetch URLs and extract content as markdown",
+			"tools": [
+				{
+					"name": "fetch",
+					"description": "Fetch a URL and return content as markdown or raw"
+				}
+			]
+		},
+		{
+			"name": "memory",
+			"tags": [
+				"knowledge-graph",
+				"entities",
+				"relations",
+				"persistence"
+			],
+			"description": "Persistent memory via knowledge graph with entities and relations",
+			"tools": [
+				{
+					"name": "create_entities",
+					"description": "Create new entities in the knowledge graph"
+				},
+				{
+					"name": "create_relations",
+					"description": "Create relations between entities"
+				},
+				{
+					"name": "search_nodes",
+					"description": "Search for entities by name or type"
+				},
+				{
+					"name": "open_nodes",
+					"description": "Open specific entities by name"
+				},
+				{
+					"name": "delete_entities",
+					"description": "Delete entities from the graph"
+				}
+			]
+		},
+		{
+			"name": "sequential-thinking",
+			"tags": [
+				"reasoning",
+				"planning",
+				"analysis",
+				"problem-solving"
+			],
+			"description": "Step-by-step reasoning tool for complex problems",
+			"tools": [
+				{
+					"name": "sequentialthinking",
+					"description": "Break down a problem into sequential thoughts with revision support"
+				}
+			]
+		},
+		{
+			"name": "dropbox",
+			"tags": ["cloud-storage", "files", "sync", "sharing"],
+			"description": "Search and browse Dropbox files via Dash MCP",
+			"tools": [
+				{
+					"name": "search",
+					"description": "Search Dropbox files by query"
+				},
+				{
+					"name": "get_file",
+					"description": "Get file content or metadata"
+				}
+			]
+		},
+		{
+			"name": "blender",
+			"tags": ["3d", "modelling", "rendering", "animation"],
+			"description": "Control Blender 3D via Python scripting",
+			"tools": [
+				{
+					"name": "execute_python",
+					"description": "Execute Python code in Blender"
+				},
+				{
+					"name": "get_scene_info",
+					"description": "Get current scene objects and properties"
+				}
+			]
+		},
+		{
+			"name": "docker",
+			"tags": ["containers", "images", "compose", "devops"],
+			"description": "Docker container and image management",
+			"tools": [
+				{
+					"name": "list_containers",
+					"description": "List running and stopped containers"
+				},
+				{
+					"name": "run_container",
+					"description": "Run a new container from an image"
+				},
+				{
+					"name": "stop_container",
+					"description": "Stop a running container"
+				},
+				{
+					"name": "list_images",
+					"description": "List available Docker images"
+				},
+				{
+					"name": "container_logs",
+					"description": "Get container logs"
+				}
+			]
+		}
+	]
+}
