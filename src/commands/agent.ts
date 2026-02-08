@@ -181,9 +181,7 @@ async function list_agent_files(
 }
 
 export async function agent_list(scope?: AgentLayer): Promise<void> {
-	const scopes: AgentLayer[] = scope
-		? [scope]
-		: ['project', 'user'];
+	const scopes: AgentLayer[] = scope ? [scope] : ['project', 'user'];
 	let found = false;
 
 	for (const s of scopes) {
