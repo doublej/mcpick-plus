@@ -34,6 +34,8 @@ export type MenuAction =
 	| 'restore'
 	| 'load-profile'
 	| 'save-profile'
+	| 'create-agent'
+	| 'remove-agent'
 	| 'exit';
 
 // Scope for MCP server installation
