@@ -3,7 +3,10 @@ import {
 	get_enabled_servers_for_scope,
 	read_claude_config,
 } from '../core/config.js';
-import { discover_plugins, count_plugin_servers } from '../core/plugins.js';
+import {
+	discover_plugins,
+	count_plugin_servers,
+} from '../core/plugins.js';
 import type { McpServerBase, McpScope } from '../types.js';
 import {
 	calculate_metrics,
@@ -28,11 +31,13 @@ async function gather_all_servers(): Promise<{
 	by_scope.set('user', Object.keys(user_servers).length);
 
 	// Project scope
-	const project_server_names = await get_enabled_servers_for_scope('project');
+	const project_server_names =
+		await get_enabled_servers_for_scope('project');
 	by_scope.set('project', project_server_names.length);
 
 	// Local scope
-	const local_server_names = await get_enabled_servers_for_scope('local');
+	const local_server_names =
+		await get_enabled_servers_for_scope('local');
 	by_scope.set('local', local_server_names.length);
 
 	// Plugin scope

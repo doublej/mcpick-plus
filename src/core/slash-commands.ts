@@ -33,7 +33,9 @@ export async function discover_commands(): Promise<SlashCommand[]> {
 /**
  * Get command by name
  */
-export async function get_command(name: string): Promise<SlashCommand | null> {
+export async function get_command(
+	name: string,
+): Promise<SlashCommand | null> {
 	const commands = await discover_commands();
 	return commands.find((c) => c.name === name) || null;
 }

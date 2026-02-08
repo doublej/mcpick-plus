@@ -10,21 +10,27 @@ const TOKEN_COST_TOOL_OVERHEAD = 500;
 const TOKEN_WARNING_THRESHOLD = 10000;
 const TOKEN_MAX_THRESHOLD = 25000;
 
-export function calculate_server_startup_ms(server: McpServerBase): number {
+export function calculate_server_startup_ms(
+	server: McpServerBase,
+): number {
 	if (server.type === 'http' || server.type === 'sse') {
 		return STARTUP_MS_PER_HTTP_SERVER;
 	}
 	return STARTUP_MS_PER_STDIO_SERVER;
 }
 
-export function calculate_server_memory_mb(server: McpServerBase): number {
+export function calculate_server_memory_mb(
+	server: McpServerBase,
+): number {
 	if (server.type === 'http' || server.type === 'sse') {
 		return MEMORY_MB_PER_HTTP_SERVER;
 	}
 	return MEMORY_MB_PER_STDIO_SERVER;
 }
 
-export function calculate_server_token_cost(server: McpServerBase): number {
+export function calculate_server_token_cost(
+	server: McpServerBase,
+): number {
 	let cost = TOKEN_COST_TOOL_OVERHEAD;
 	if (server.description) {
 		cost += Math.ceil(server.description.length / 4);
@@ -88,12 +94,16 @@ export function format_dashboard(
 		lines.push(`    ${pad} ${count} server${count !== 1 ? 's' : ''}`);
 	}
 
-	lines.push(`    ${'Total'.padEnd(12)} ${metrics.serverCount} servers`);
+	lines.push(
+		`    ${'Total'.padEnd(12)} ${metrics.serverCount} servers`,
+	);
 	lines.push('');
 
 	lines.push('  Performance Impact (Estimated)');
 	lines.push('  ───────────────────────────────────────────');
-	lines.push(`    Startup time   +${(metrics.estimatedStartupMs / 1000).toFixed(1)}s`);
+	lines.push(
+		`    Startup time   +${(metrics.estimatedStartupMs / 1000).toFixed(1)}s`,
+	);
 	lines.push(`    Memory usage   +${metrics.estimatedMemoryMb}MB`);
 	lines.push('');
 
@@ -112,15 +122,21 @@ export function format_dashboard(
 	return lines.join('\n');
 }
 
-export function get_optimization_tips(metrics: CostMetrics): string[] {
+export function get_optimization_tips(
+	metrics: CostMetrics,
+): string[] {
 	const tips: string[] = [];
 
 	if (metrics.serverCount > 10) {
-		tips.push('Consider using profiles to switch between server sets');
+		tips.push(
+			'Consider using profiles to switch between server sets',
+		);
 	}
 
 	if (metrics.estimatedStartupMs > 3000) {
-		tips.push('High startup time - consider disabling unused servers');
+		tips.push(
+			'High startup time - consider disabling unused servers',
+		);
 	}
 
 	if (metrics.tokenCost > 5000) {

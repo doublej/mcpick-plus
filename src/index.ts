@@ -14,10 +14,23 @@ import { backup_config } from './commands/backup.js';
 import { show_dashboard } from './commands/dashboard.js';
 import { edit_config } from './commands/edit-config.js';
 import {
+	agent_interactive,
+	agent_list,
+	agent_noninteractive,
+	agent_remove,
+	agent_remove_interactive,
+} from './commands/agent.js';
+import type { AgentScope } from './commands/agent.js';
+import {
 	init_interactive,
 	init_list,
 	init_noninteractive,
 } from './commands/init.js';
+import { list_servers } from './commands/list.js';
+import { prime } from './commands/prime.js';
+import { run_list_tools, run_call_tool } from './commands/run.js';
+import { get_catalog_path } from './data/catalog.js';
+import { cli_index, cli_describe } from './commands/index-cmd.js';
 import { manage_plugins } from './commands/plugins.js';
 import { restore_config } from './commands/restore.js';
 import { write_claude_config } from './core/config.js';
@@ -29,14 +42,36 @@ import {
 import { MenuAction } from './types.js';
 
 interface CliArgs {
-	subcommand?: 'init';
+	subcommand?: 'init' | 'agent' | 'index' | 'prime' | 'list' | 'run';
 	profile?: string;
 	saveProfile?: string;
 	listProfiles?: boolean;
+	catalogPath?: boolean;
 	// init flags
 	initList?: boolean;
 	initServers?: string[];
 	initScope?: 'project' | 'local';
+	// agent flags
+	agentList?: boolean;
+	agentRemove?: boolean;
+	agentName?: string;
+	agentServers?: string[];
+	agentModel?: 'default' | 'sonnet' | 'haiku';
+	agentDescription?: string;
+	agentScope?: AgentScope;
+	// index flags
+	indexServer?: string;
+	indexTool?: string;
+	// prime flags
+	primeName?: string;
+	primeScope?: AgentScope;
+	// list flags
+	listScope?: 'project' | 'local' | 'user' | 'plugin';
+	// run flags
+	runServer?: string;
+	runTool?: string;
+	runListTools?: boolean;
+	runArgs?: Record<string, unknown>;
 }
 
 function parse_args(): CliArgs {
@@ -66,6 +101,127 @@ function parse_args(): CliArgs {
 		return result;
 	}
 
+	// Detect 'index' subcommand
+	if (args[0] === 'index') {
+		result.subcommand = 'index';
+		result.indexServer = args[1]; // optional: server name or number
+		result.indexTool = args[2]; // optional: tool name or number
+		return result;
+	}
+
+	// Detect 'agent' subcommand
+	if (args[0] === 'agent') {
+		result.subcommand = 'agent';
+		for (let i = 1; i < args.length; i++) {
+			if (args[i] === '--list') {
+				result.agentList = true;
+			} else if (args[i] === '--remove') {
+				result.agentRemove = true;
+			} else if (args[i] === '--name') {
+				result.agentName = args[i + 1];
+				i++;
+			} else if (args[i] === '--servers') {
+				result.agentServers = (args[i + 1] ?? '')
+					.split(',')
+					.map((s) => s.trim())
+					.filter(Boolean);
+				i++;
+			} else if (args[i] === '--model') {
+				const model = args[i + 1];
+				if (
+					model === 'default' ||
+					model === 'sonnet' ||
+					model === 'haiku'
+				) {
+					result.agentModel = model;
+				}
+				i++;
+			} else if (args[i] === '--description') {
+				result.agentDescription = args[i + 1];
+				i++;
+			} else if (args[i] === '--scope') {
+				const scope = args[i + 1];
+				if (scope === 'project' || scope === 'global') {
+					result.agentScope = scope;
+				}
+				i++;
+			}
+		}
+		return result;
+	}
+
+	// Detect 'list' subcommand
+	if (args[0] === 'list') {
+		result.subcommand = 'list';
+		for (let i = 1; i < args.length; i++) {
+			if (args[i] === '--scope') {
+				const scope = args[i + 1];
+				if (
+					scope === 'project' ||
+					scope === 'local' ||
+					scope === 'user' ||
+					scope === 'plugin'
+				) {
+					result.listScope = scope;
+				}
+				i++;
+			}
+		}
+		return result;
+	}
+
+	// Detect 'run' subcommand
+	if (args[0] === 'run') {
+		result.subcommand = 'run';
+		result.runServer = args[1];
+		if (args[2] === '--list-tools') {
+			result.runListTools = true;
+		} else if (args[2]) {
+			result.runTool = args[2];
+			const run_args: Record<string, unknown> = {};
+			for (let i = 3; i < args.length; i++) {
+				if (args[i] === '--arg') {
+					const pair = args[i + 1];
+					if (pair) {
+						const eq = pair.indexOf('=');
+						if (eq > 0) {
+							run_args[pair.slice(0, eq)] = pair.slice(eq + 1);
+						}
+					}
+					i++;
+				} else if (args[i] === '--json') {
+					try {
+						Object.assign(run_args, JSON.parse(args[i + 1]));
+					} catch {
+						// invalid JSON, skip
+					}
+					i++;
+				}
+			}
+			result.runArgs = run_args;
+		} else {
+			result.runListTools = true;
+		}
+		return result;
+	}
+
+	// Detect 'prime' subcommand
+	if (args[0] === 'prime') {
+		result.subcommand = 'prime';
+		for (let i = 1; i < args.length; i++) {
+			if (args[i] === '--scope') {
+				const scope = args[i + 1];
+				if (scope === 'project' || scope === 'global') {
+					result.primeScope = scope;
+				}
+				i++;
+			} else if (!args[i].startsWith('--')) {
+				result.primeName = args[i];
+			}
+		}
+		return result;
+	}
+
 	for (let i = 0; i < args.length; i++) {
 		if (args[i] === '--profile' || args[i] === '-p') {
 			result.profile = args[i + 1];
@@ -75,6 +231,8 @@ function parse_args(): CliArgs {
 			i++;
 		} else if (args[i] === '--list-profiles' || args[i] === '-l') {
 			result.listProfiles = true;
+		} else if (args[i] === '--catalog-path') {
+			result.catalogPath = true;
 		}
 	}
 
@@ -209,6 +367,88 @@ async function main(): Promise<void> {
 		return;
 	}
 
+	// Handle 'index' subcommand
+	if (args.subcommand === 'index') {
+		if (args.indexServer) {
+			cli_describe(args.indexServer, args.indexTool);
+		} else {
+			cli_index();
+		}
+		return;
+	}
+
+	// Handle 'agent' subcommand
+	if (args.subcommand === 'agent') {
+		if (args.agentList) {
+			await agent_list(args.agentScope);
+			return;
+		}
+		if (args.agentRemove) {
+			if (args.agentName) {
+				await agent_remove({
+					name: args.agentName,
+					scope: args.agentScope ?? 'project',
+				});
+			} else {
+				await agent_remove_interactive();
+			}
+			return;
+		}
+		if (args.agentName && args.agentServers) {
+			await agent_noninteractive({
+				name: args.agentName,
+				description: args.agentDescription,
+				servers: args.agentServers,
+				model: args.agentModel ?? 'default',
+				scope: args.agentScope ?? 'project',
+			});
+			return;
+		}
+		await agent_interactive();
+		return;
+	}
+
+	// Handle 'list' subcommand
+	if (args.subcommand === 'list') {
+		await list_servers(args.listScope);
+		return;
+	}
+
+	// Handle 'run' subcommand
+	if (args.subcommand === 'run') {
+		if (!args.runServer) {
+			console.error(
+				"Usage: mcpick-plus run <server> [--list-tools | <tool> [--arg key=value] [--json '{}']]",
+			);
+			process.exit(1);
+		}
+		if (args.runListTools) {
+			await run_list_tools(args.runServer);
+		} else if (args.runTool) {
+			await run_call_tool(
+				args.runServer,
+				args.runTool,
+				args.runArgs ?? {},
+			);
+		}
+		return;
+	}
+
+	// Handle 'prime' subcommand
+	if (args.subcommand === 'prime') {
+		await prime({
+			name: args.primeName,
+			scope: args.primeScope,
+		});
+		return;
+	}
+
+	// Handle --catalog-path
+	if (args.catalogPath) {
+		console.log(get_catalog_path());
+		return;
+	}
+
 	// Handle --list-profiles
 	if (args.listProfiles) {
 		await show_profiles();
@@ -275,6 +515,16 @@ async function main(): Promise<void> {
 						hint: 'Save current config as profile',
 					},
 					{
+						value: 'create-agent' as MenuAction,
+						label: 'Create agent',
+						hint: 'Create a .claude/agents/ file',
+					},
+					{
+						value: 'remove-agent' as MenuAction,
+						label: 'Remove agent',
+						hint: 'Delete an agent file',
+					},
+					{
 						value: 'exit' as MenuAction,
 						label: 'Exit',
 						hint: 'Quit mcpick-plus (Esc)',
@@ -311,6 +561,12 @@ async function main(): Promise<void> {
 					break;
 				case 'save-profile':
 					await handle_save_profile();
+					break;
+				case 'create-agent':
+					await agent_interactive();
+					break;
+				case 'remove-agent':
+					await agent_remove_interactive();
 					break;
 				case 'exit':
 					outro('Goodbye!');

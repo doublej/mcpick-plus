@@ -25,7 +25,8 @@ function format_plugin_details(plugin: Plugin): string {
 	lines.push(`Name: ${plugin.name}`);
 	if (plugin.version) lines.push(`Version: ${plugin.version}`);
 	if (plugin.author) lines.push(`Author: ${plugin.author}`);
-	if (plugin.description) lines.push(`Description: ${plugin.description}`);
+	if (plugin.description)
+		lines.push(`Description: ${plugin.description}`);
 	lines.push(`Scope: ${plugin.scope}`);
 	lines.push(`Status: ${plugin.enabled ? 'Enabled' : 'Disabled'}`);
 	lines.push('');
@@ -89,13 +90,16 @@ export async function manage_plugins(): Promise<void> {
 
 async function toggle_plugins_menu(plugins: Plugin[]): Promise<void> {
 	const selected = await multiselect({
-		message: 'Select plugins to enable (space to toggle, enter to confirm):',
+		message:
+			'Select plugins to enable (space to toggle, enter to confirm):',
 		options: plugins.map((p) => ({
 			value: p.name,
 			label: p.name,
 			hint: `${Object.keys(p.mcpServers).length} MCPs - ${p.scope}`,
 		})),
-		initialValues: plugins.filter((p) => p.enabled).map((p) => p.name),
+		initialValues: plugins
+			.filter((p) => p.enabled)
+			.map((p) => p.name),
 	});
 
 	if (isCancel(selected)) return;

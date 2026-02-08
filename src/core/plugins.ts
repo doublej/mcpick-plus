@@ -1,8 +1,16 @@
-import { access, readdir, readFile, writeFile } from 'node:fs/promises';
+import {
+	access,
+	readdir,
+	readFile,
+	writeFile,
+} from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { McpServerBase, Plugin, PluginScope } from '../types.js';
-import { get_base_dir, get_current_project_path } from '../utils/paths.js';
+import {
+	get_base_dir,
+	get_current_project_path,
+} from '../utils/paths.js';
 
 interface PluginManifest {
 	name: string;
@@ -15,7 +23,10 @@ interface PluginMcpConfig {
 	mcpServers?: Record<string, McpServerBase>;
 }
 
-function get_plugin_dirs(): Array<{ path: string; scope: PluginScope }> {
+function get_plugin_dirs(): Array<{
+	path: string;
+	scope: PluginScope;
+}> {
 	const { baseDir } = get_base_dir();
 	const cwd = get_current_project_path();
 
@@ -28,7 +39,11 @@ function get_plugin_dirs(): Array<{ path: string; scope: PluginScope }> {
 async function read_plugin_manifest(
 	plugin_path: string,
 ): Promise<PluginManifest | null> {
-	const manifest_path = join(plugin_path, '.claude-plugin', 'plugin.json');
+	const manifest_path = join(
+		plugin_path,
+		'.claude-plugin',
+		'plugin.json',
+	);
 	try {
 		await access(manifest_path);
 		const content = await readFile(manifest_path, 'utf-8');
@@ -52,7 +67,9 @@ async function read_plugin_mcp_servers(
 	}
 }
 
-async function is_plugin_enabled(plugin_name: string): Promise<boolean> {
+async function is_plugin_enabled(
+	plugin_name: string,
+): Promise<boolean> {
 	const state_path = get_plugin_state_path();
 	try {
 		await access(state_path);
@@ -76,7 +93,9 @@ export async function discover_plugins(): Promise<Plugin[]> {
 	for (const { path: plugins_dir, scope } of dirs) {
 		try {
 			await access(plugins_dir);
-			const entries = await readdir(plugins_dir, { withFileTypes: true });
+			const entries = await readdir(plugins_dir, {
+				withFileTypes: true,
+			});
 
 			for (const entry of entries) {
 				if (!entry.isDirectory()) continue;
@@ -85,7 +104,8 @@ export async function discover_plugins(): Promise<Plugin[]> {
 				const manifest = await read_plugin_manifest(plugin_path);
 
 				if (manifest) {
-					const mcp_servers = await read_plugin_mcp_servers(plugin_path);
+					const mcp_servers =
+						await read_plugin_mcp_servers(plugin_path);
 					const enabled = await is_plugin_enabled(manifest.name);
 
 					plugins.push({
@@ -124,10 +144,16 @@ export async function toggle_plugin(
 	}
 
 	state[plugin_name] = enabled;
-	await writeFile(state_path, JSON.stringify(state, null, 2), 'utf-8');
+	await writeFile(
+		state_path,
+		JSON.stringify(state, null, 2),
+		'utf-8',
+	);
 }
 
-export async function get_plugin_mcp_server_names(): Promise<string[]> {
+export async function get_plugin_mcp_server_names(): Promise<
+	string[]
+> {
 	const plugins = await discover_plugins();
 	const server_names: string[] = [];
 
