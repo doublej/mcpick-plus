@@ -1,5 +1,11 @@
 # Configuration Profiles Feature
 
+> **Status:** ⚠️ PARTIALLY IMPLEMENTED - Basic save/load exists, full
+> design pending **Tracking:** Phase 3 feature in ROADMAP.md
+> **Implemented:** CLI flags (`--profile`, `--save-profile`,
+> `--list-profiles`), basic menu **Not Implemented:** Templates,
+> import/export, smart detection, full settings snapshots
+
 ## Overview
 
 Save and restore complete Claude Code configuration snapshots

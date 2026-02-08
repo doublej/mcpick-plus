@@ -1,5 +1,8 @@
 # Permissions Management Feature
 
+> **Status:** ❌ NOT IMPLEMENTED - This is a design proposal
+> **Tracking:** Phase 2 feature in ROADMAP.md
+
 ## Overview
 
 Interactive CLI tool for managing Claude Code tool permissions with

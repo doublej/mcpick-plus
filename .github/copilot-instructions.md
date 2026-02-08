@@ -8,25 +8,27 @@ not match the info here.**
 
 ### Prerequisites and Setup
 
-- Install Node.js >=22.0.0
-- Install pnpm globally: `npm install -g pnpm` (takes ~2 seconds)
+- Install Bun 1.0+ (primary runtime)
+- Node.js 22+ also supported but not required
 
 ### Development Commands
 
-- **Format code**: `pnpm run format`
-- **Build**: `pnpm run build`
+- **Format code**: `bun run format`
+- **Check formatting**: `bun run format:check`
+- **Build**: `bun run build`
+- **Dev mode**: `bun run dev` (watch mode)
 
 ## Validation Requirements
 
 ### ALWAYS run these before submitting changes:
 
-1. `pnpm run format` - Auto-format all code
-2. `pnpm run build` - Check for build issues
+1. `bun run format` - Auto-format all code
+2. `bun run build` - Check for build issues
 
 #### Add changeset once you're done
 
-Run `pnpm changeset` then follow the prompts. Use this after having
+Run `bun changeset` then follow the prompts. Use this after having
 finished the task. Most of the time this is a patch release for
-`mcpick`. Use a short and descriptive message. Always prefix the
+`mcpick-plus`. Use a short and descriptive message. Always prefix the
 message with either `fix`, `feat`, `breaking`, or `chore` (most likely
 `fix` since you're mostly working on bugfixes).

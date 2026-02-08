@@ -1,14 +1,18 @@
 # mcpick-plus
 
-Enhanced CLI tool for dynamically managing MCP server configurations in
-Claude Code. A fork of [mcpick](https://github.com/spences10/mcpick) with
-added **plugin support** and **cost analysis dashboard**.
+Enhanced CLI tool for dynamically managing MCP server configurations
+in Claude Code. A fork of
+[mcpick](https://github.com/spences10/mcpick) with added **plugin
+support** and **cost analysis dashboard**.
 
 ## What's New in mcpick-plus
 
-- **Plugin Management** - Discover and toggle MCP servers bundled in Claude Code plugins
-- **Cost Dashboard** - Analyze token usage, startup time, and memory impact of your MCP servers
-- **Future-Ready** - Architecture prepared for sub-agent and slash command management
+- **Plugin Management** - Discover and toggle MCP servers bundled in
+  Claude Code plugins
+- **Cost Dashboard** - Analyze token usage, startup time, and memory
+  impact of your MCP servers
+- **Future-Ready** - Architecture prepared for sub-agent and slash
+  command management
 
 ## Installation
 
@@ -25,9 +29,10 @@ bun install && bun run build && bun link
 
 ## The Problem
 
-Claude Code loads **all** MCP servers from your configuration at startup,
-regardless of whether you need them. With plugins, this gets even more
-complex as plugins can bundle their own MCP servers. This can lead to:
+Claude Code loads **all** MCP servers from your configuration at
+startup, regardless of whether you need them. With plugins, this gets
+even more complex as plugins can bundle their own MCP servers. This
+can lead to:
 
 - 🐌 Slower Claude Code startup times
 - 💾 High context token usage (66,000+ tokens!)
@@ -69,6 +74,7 @@ Toggle entire plugins on/off to control their bundled MCP servers:
 ```
 
 **Plugin discovery locations:**
+
 - `~/.claude/plugins/` (user scope)
 - `.claude/plugins/` (project scope)
 
@@ -107,12 +113,12 @@ Understand the impact of your MCP configuration:
 
 MCPick-plus supports **four** MCP server scopes:
 
-| Scope       | Description                    | Storage Location                              |
-| ----------- | ------------------------------ | --------------------------------------------- |
-| **Local**   | Project-specific servers       | `~/.claude.json` → `projects[cwd].mcpServers` |
-| **Project** | Shared via `.mcp.json`         | `.mcp.json` in project root                   |
-| **User**    | Global servers                 | `~/.claude.json` → `mcpServers`               |
-| **Plugin**  | Bundled in installed plugins   | `~/.claude/plugins/*/.mcp.json`               |
+| Scope       | Description                  | Storage Location                              |
+| ----------- | ---------------------------- | --------------------------------------------- |
+| **Local**   | Project-specific servers     | `~/.claude.json` → `projects[cwd].mcpServers` |
+| **Project** | Shared via `.mcp.json`       | `.mcp.json` in project root                   |
+| **User**    | Global servers               | `~/.claude.json` → `mcpServers`               |
+| **Plugin**  | Bundled in installed plugins | `~/.claude/plugins/*/.mcp.json`               |
 
 ### Profiles
 
@@ -136,14 +142,15 @@ mcpick-plus -l
 
 Understanding MCP costs:
 
-| Metric | Impact |
-|--------|--------|
-| **Startup time** | ~200-500ms per stdio server |
-| **Memory** | ~10-50MB per server |
-| **Context tokens** | ~500-2000 tokens per server description |
-| **Output limits** | 10k token warning, 25k max (configurable via `MAX_MCP_OUTPUT_TOKENS`) |
+| Metric             | Impact                                                                |
+| ------------------ | --------------------------------------------------------------------- |
+| **Startup time**   | ~200-500ms per stdio server                                           |
+| **Memory**         | ~10-50MB per server                                                   |
+| **Context tokens** | ~500-2000 tokens per server description                               |
+| **Output limits**  | 10k token warning, 25k max (configurable via `MAX_MCP_OUTPUT_TOKENS`) |
 
 **Tips to reduce costs:**
+
 - Use profiles to switch between focused server sets
 - Disable servers you're not actively using
 - Consider HTTP/SSE servers for lower startup overhead
@@ -152,18 +159,20 @@ Understanding MCP costs:
 ## File Locations
 
 - **Claude Config**: `~/.claude.json`
-- **Project Config**: `.mcp.json`
+- **Project Config**: `.mcp.json` (project root)
 - **MCPick Registry**: `~/.claude/mcpick/servers.json`
-- **Backups**: `~/.claude/mcpick/backups/`
-- **Profiles**: `~/.claude/mcpick/profiles/`
-- **Plugin State**: `~/.claude/mcpick/plugin-state.json`
+- **Backups**: `~/.claude/mcpick/backups/` (created on first backup)
+- **Profiles**: `~/.claude/mcpick/profiles/` (created on first save)
+- **Plugin State**: `~/.claude/mcpick/plugin-state.json` (created on
+  first toggle)
 
 ## Safety Features
 
 - **Non-destructive**: Only modifies relevant configuration sections
 - **Backup integration**: Creates backups before major changes
 - **Validation**: Ensures all configurations are valid
-- **Plugin isolation**: Plugin changes only affect plugin state, not plugin files
+- **Plugin isolation**: Plugin changes only affect plugin state, not
+  plugin files
 
 ## Future Features
 
@@ -175,8 +184,8 @@ mcpick-plus is prepared for future Claude Code features:
 
 ## Requirements
 
-- Bun 1.0+ (or Node.js 22+)
-- Claude Code installed
+- Bun 1.0+ (recommended) or Node.js 22+
+- Claude Code CLI installed
 
 ## Credits
 

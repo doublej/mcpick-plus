@@ -6,12 +6,16 @@ MCPick aims to be a comprehensive CLI tool for managing Claude Code
 configurations, focusing on features that are tedious or error-prone
 to configure manually.
 
-## Current State (v0.0.4)
+## Current State (v0.1.0)
 
-- ✅ MCP server toggle management
+- ✅ MCP server toggle management (all scopes: user, project, local,
+  plugin)
 - ✅ Server registry with add/import
 - ✅ Backup and restore
 - ✅ Safe configuration editing (only touches `mcpServers` section)
+- ✅ Plugin discovery and management
+- ✅ Cost analysis dashboard
+- ✅ Basic profile support (save/load/list)
 
 ## Proposed Features
 
@@ -53,18 +57,28 @@ preset configurations.
 ### 3. Configuration Profiles
 
 **Priority:** MEDIUM (Advanced) **Complexity:** High **Impact:** High
+**Status:** ⚠️ PARTIALLY IMPLEMENTED (v0.1.0)
 
 Save and restore complete configuration snapshots including
 permissions, MCP servers, and hooks.
 
-**Why this fits:**
+**Implemented:**
 
-- Natural extension of backup feature
-- Solves context-switching problem
-- Maintains focus on quick configuration changes
+- ✅ Basic save/load/list profiles
+- ✅ Command-line flags (`--profile`, `--save-profile`,
+  `--list-profiles`)
+- ✅ Interactive menu options
+
+**Not Yet Implemented:**
+
+- ❌ Templates
+- ❌ Import/export
+- ❌ Smart context detection
+- ❌ Full settings snapshots (permissions, hooks, env)
 
 **See:**
 [features/configuration-profiles.md](./features/configuration-profiles.md)
+(design doc for full vision)
 
 ## Features That Don't Fit
 

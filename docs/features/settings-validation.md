@@ -1,5 +1,8 @@
 # Settings Validation Feature
 
+> **Status:** ❌ NOT IMPLEMENTED - This is a design proposal
+> **Tracking:** Phase 1 feature in ROADMAP.md
+
 ## Overview
 
 Validate Claude Code settings files using the

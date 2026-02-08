@@ -1,4 +1,27 @@
-# mcpick
+# mcpick-plus
+
+## 0.1.1
+
+### Patch Changes
+
+- chore: comprehensive documentation audit and agent guide
+  - fix: update development instructions from pnpm to bun
+  - fix: update CHANGELOG with v0.1.0 fork features
+  - fix: update ROADMAP current state to v0.1.0
+  - fix: clarify feature implementation status in design docs
+  - fix: add on-demand file creation notes to README
+  - feat: add agent guide for MCP server management
+  - feat: add CLAUDE.md snippet for global context
+
+## 0.1.0
+
+### Minor Changes
+
+- Enhanced fork of mcpick with plugin support and cost dashboard
+- Add plugin discovery and management features
+- Add cost analysis dashboard
+- Add basic profile support (save/load/list via CLI and menu)
+- Rename to mcpick-plus to differentiate from upstream
 
 ## 0.0.8
 
