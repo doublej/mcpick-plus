@@ -1,7 +1,7 @@
 {
 	"servers": [
 		{
-			"name": "context7",
+			"name": "docs-context7",
 			"description": "Up-to-date docs and code examples for any library",
 			"config": {
 				"type": "stdio",
@@ -10,7 +10,7 @@
 			}
 		},
 		{
-			"name": "consult-user-mcp",
+			"name": "ui-consult-user",
 			"description": "Ask the user questions via native macOS dialogs",
 			"config": {
 				"type": "stdio",
@@ -19,7 +19,7 @@
 			}
 		},
 		{
-			"name": "notion",
+			"name": "notes-notion",
 			"description": "Read and update Notion workspaces via the official API",
 			"config": {
 				"type": "stdio",
@@ -28,7 +28,7 @@
 			}
 		},
 		{
-			"name": "dropbox",
+			"name": "storage-dropbox",
 			"description": "Search and browse Dropbox files via the official Dash MCP server",
 			"config": {
 				"type": "stdio",

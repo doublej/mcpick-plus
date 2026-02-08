@@ -1,7 +1,7 @@
 {
 	"servers": [
 		{
-			"name": "context7",
+			"name": "docs-context7",
 			"tags": ["docs", "code-examples", "library-reference"],
 			"description": "Up-to-date documentation and code examples for any library",
 			"tools": [
@@ -16,7 +16,7 @@
 			]
 		},
 		{
-			"name": "consult-user-mcp",
+			"name": "ui-consult-user",
 			"tags": ["user-input", "dialogs", "confirmation", "macos"],
 			"description": "Ask the user questions via native macOS dialogs",
 			"tools": [
@@ -43,7 +43,7 @@
 			]
 		},
 		{
-			"name": "puppeteer",
+			"name": "browser-puppeteer",
 			"tags": [
 				"browser",
 				"automation",
@@ -84,7 +84,7 @@
 			]
 		},
 		{
-			"name": "filesystem",
+			"name": "fs-filesystem",
 			"tags": ["files", "directories", "read", "write", "search"],
 			"description": "Read, write, and manage files and directories",
 			"tools": [
@@ -115,7 +115,7 @@
 			]
 		},
 		{
-			"name": "github",
+			"name": "git-github",
 			"tags": ["git", "repos", "issues", "pull-requests", "ci"],
 			"description": "GitHub API access for repos, issues, PRs, and actions",
 			"tools": [
@@ -146,7 +146,7 @@
 			]
 		},
 		{
-			"name": "notion",
+			"name": "notes-notion",
 			"tags": ["notes", "databases", "wiki", "knowledge-base"],
 			"description": "Read and update Notion workspaces via the official API",
 			"tools": [
@@ -173,7 +173,7 @@
 			]
 		},
 		{
-			"name": "google-workspace",
+			"name": "productivity-google",
 			"tags": ["email", "calendar", "drive", "docs", "sheets"],
 			"description": "Google Workspace: Gmail, Calendar, Drive, Docs, Sheets",
 			"tools": [
@@ -204,7 +204,7 @@
 			]
 		},
 		{
-			"name": "postgres",
+			"name": "db-postgres",
 			"tags": ["database", "sql", "query", "schema"],
 			"description": "PostgreSQL database access for queries and schema inspection",
 			"tools": [
@@ -223,7 +223,7 @@
 			]
 		},
 		{
-			"name": "sqlite",
+			"name": "db-sqlite",
 			"tags": ["database", "sql", "local", "embedded"],
 			"description": "SQLite database access for local databases",
 			"tools": [
@@ -250,7 +250,7 @@
 			]
 		},
 		{
-			"name": "slack",
+			"name": "messaging-slack",
 			"tags": ["messaging", "channels", "notifications", "team"],
 			"description": "Slack workspace access for messages, channels, and users",
 			"tools": [
@@ -273,7 +273,7 @@
 			]
 		},
 		{
-			"name": "brave-search",
+			"name": "search-brave",
 			"tags": ["search", "web", "news", "local"],
 			"description": "Web search via Brave Search API",
 			"tools": [
@@ -288,7 +288,7 @@
 			]
 		},
 		{
-			"name": "fetch",
+			"name": "http-fetch",
 			"tags": ["http", "api", "web", "scraping"],
 			"description": "Fetch URLs and extract content as markdown",
 			"tools": [
@@ -299,7 +299,7 @@
 			]
 		},
 		{
-			"name": "memory",
+			"name": "ai-memory",
 			"tags": [
 				"knowledge-graph",
 				"entities",
@@ -331,7 +331,7 @@
 			]
 		},
 		{
-			"name": "sequential-thinking",
+			"name": "ai-sequential-thinking",
 			"tags": [
 				"reasoning",
 				"planning",
@@ -347,7 +347,7 @@
 			]
 		},
 		{
-			"name": "dropbox",
+			"name": "storage-dropbox",
 			"tags": ["cloud-storage", "files", "sync", "sharing"],
 			"description": "Search and browse Dropbox files via Dash MCP",
 			"tools": [
@@ -362,7 +362,7 @@
 			]
 		},
 		{
-			"name": "blender",
+			"name": "creative-blender",
 			"tags": ["3d", "modelling", "rendering", "animation"],
 			"description": "Control Blender 3D via Python scripting",
 			"tools": [
@@ -377,7 +377,7 @@
 			]
 		},
 		{
-			"name": "docker",
+			"name": "devops-docker",
 			"tags": ["containers", "images", "compose", "devops"],
 			"description": "Docker container and image management",
 			"tools": [
